@@ -2,7 +2,7 @@ import { writable } from 'svelte/store';
 
 export interface Product {
   id: string;
-  hotmartCheckoutId: string;
+  hotmartCheckoutUrl: string;
   name: string;
   description: string;
   price: number;
@@ -135,7 +135,7 @@ export const resetCheckout = () => {
 export const products: Product[] = [
   {
     id: "1",
-    hotmartCheckoutId: "p4xssipa",
+    hotmartCheckoutUrl: "https://pay.hotmart.com/D107226088Q",
     name: "Sobre del Amor — 2 Años",
     description: "1 sobre digital con acceso durante 2 años.",
     price: 4.90,
@@ -144,7 +144,7 @@ export const products: Product[] = [
   },
   {
     id: "2",
-    hotmartCheckoutId: "39qao1mc",
+    hotmartCheckoutUrl: "https://pay.hotmart.com/F107226213P",
     name: "Sobre del Amor — Acceso Vitalicio",
     description: "1 sobre digital con acceso para siempre.",
     price: 7.90,

@@ -359,26 +359,32 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
   =============================== */
 
   async function saveEnvelopeToSupabase(payload: Record<string, unknown>) {
-    try {
-      await fetch("/api/supabase/save", {
-        method: "POST",
+    const response = await fetch("/api/supabase/save", {
+      method: "POST",
 
-        headers: {
-          "Content-Type": "application/json",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
 
-          Accept: "application/json",
-        },
+      body: JSON.stringify(payload),
+    });
 
-        body: JSON.stringify(payload),
-      });
-    } catch (error) {
-      console.error("Error al guardar el sobre:", error);
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data?.error || "No se pudo guardar el sobre.");
     }
+
+    return data;
   }
 
   /* ===============================
      SUBMIT
   =============================== */
+
+  async function handleCheckoutClick() {
+    await handleSubmit();
+  }
 
   async function handleSubmit() {
     const p = people[0];
@@ -422,7 +428,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
     const payload = {
       hotmart_checkout_id:
-        selectedProduct?.hotmartCheckoutId || selectedProduct?.id || null,
+        selectedProduct?.hotmartCheckoutUrl || selectedProduct?.id || null,
 
       plan_id: selectedProduct?.id || null,
 
@@ -467,11 +473,27 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
       currency: "USD",
     });
 
-    await saveEnvelopeToSupabase(payload);
+    try {
+      const saved = await saveEnvelopeToSupabase(payload);
 
-    saveDraftToLocalStorage();
+      saveDraftToLocalStorage();
 
-    onNext();
+      const checkoutUrl = selectedProduct?.hotmartCheckoutUrl;
+
+      if (!checkoutUrl) {
+        throw new Error("No se encontró el checkout para este producto.");
+      }
+
+      window.open(checkoutUrl, "_blank");
+    } catch (error) {
+      console.error(error);
+
+      alert(
+        error instanceof Error
+          ? error.message
+          : "No pudimos continuar al pago.",
+      );
+    }
   }
 </script>
 
@@ -945,7 +967,11 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
         <!-- CTA -->
 
-        <button type="button" class="btn-purchase-love" on:click={handleSubmit}>
+        <button
+          type="button"
+          class="btn-purchase-love"
+          on:click={handleCheckoutClick}
+        >
           <Heart size={20} fill="white" />
 
           Continuar con mi Sobre del Amor

@@ -113,6 +113,11 @@
 </script>
 
 <div class="step-payment">
+  <button
+    class="utmify-initiate-checkout"
+    style="position: fixed; left: -99999px; top: -99999px; opacity: 0"
+  >
+  </button>
   <div class="content-wrapper">
     <!-- CHECKOUT -->
     <section class="payment-section">
