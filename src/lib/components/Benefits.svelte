@@ -1,101 +1,114 @@
 <script lang="ts">
   import {
-    Heart,
-    MailCheck,
-    ShieldCheck,
+    Mail,
+    Music,
+    Clock,
+    Smartphone,
+    Sparkles,
     LockKeyhole,
     CreditCard,
     Zap,
-    Sparkles,
-    BadgeCheck,
+    Heart,
   } from "lucide-svelte";
+
+  const benefitsList = [
+    {
+      icon: Mail,
+      iconClass: "icon-envelope",
+      kicker: "Experiencia Visual",
+      title: "Diseño Único e Interactivo",
+      description:
+        "Una carta digital personalizada que simula la emoción de abrir un sobre real.",
+      detailIcon: Heart,
+      detailText: "Sorpresa garantizada",
+    },
+    {
+      icon: Music,
+      iconClass: "icon-music",
+      kicker: "Emoción Sonora",
+      title: "Su Canción Especial",
+      description:
+        "Añade la banda sonora de su historia para que suene automáticamente al abrir la sorpresa.",
+      detailIcon: Sparkles,
+      detailText: "Reproducción automática",
+      featured: true,
+      badge: "Sintonía Única",
+    },
+    {
+      icon: Clock,
+      iconClass: "icon-clock",
+      kicker: "Cada Segundo Cuenta",
+      title: "Contador de Tiempo Juntos",
+      description:
+        "Muestra los años, meses, días y minutos exactos que llevan construyendo su historia.",
+      detailIcon: Heart,
+      detailText: "Tiempo en vivo",
+    },
+    {
+      icon: Smartphone,
+      iconClass: "icon-mobile",
+      kicker: "Para Siempre",
+      title: "Acceso para Siempre",
+      description:
+        "Recibe un enlace exclusivo por email y un código QR para guardarlo en el celular.",
+      detailIcon: Zap,
+      detailText: "Disponible 24/7",
+    },
+  ];
 </script>
 
 <section class="benefits">
   <div class="container">
+    <!-- Cabeçalho da Seção -->
     <div class="section-header">
       <span class="eyebrow">
         <Sparkles size={15} strokeWidth={2.2} />
-        Miles de historias ya lo eligieron
+        Inolvidable y Mágico
       </span>
 
       <h2 class="section-title">
-        ¿Por qué regalar con el
+        ¿Por qué regalar el
         <span>Sobre del Amor?</span>
       </h2>
 
       <p class="section-subtitle">
-        Un detalle digital pensado para emocionar, personalizar y entregar en
-        cuestión de minutos.
+        Mucho más que un mensaje: una experiencia digital que guardarán para
+        siempre.
       </p>
     </div>
+  </div>
 
-    <div class="benefits-grid">
-      <article class="benefit-card">
-        <div class="benefit-icon icon-romantic">
-          <Heart size={32} strokeWidth={1.9} fill="currentColor" />
-        </div>
+  <!-- Carrossel Infinito com Deslocamento Suave -->
+  <div class="marquee-wrapper">
+    <div class="marquee-track">
+      <!-- Repetimos a lista duas vezes no DOM para dar o efeito de loop infinito sem quebras -->
+      {#each [1, 2] as _}
+        {#each benefitsList as item}
+          <article class="benefit-card" class:featured={item.featured}>
+            {#if item.badge}
+              <span class="badge-tag">{item.badge}</span>
+            {/if}
 
-        <span class="card-kicker">Hecho por ti</span>
+            <div class="benefit-icon {item.iconClass}">
+              <svelte:component this={item.icon} size={28} strokeWidth={2} />
+            </div>
 
-        <h3>Una experiencia realmente personal</h3>
+            <span class="card-kicker">{item.kicker}</span>
+            <h3>{item.title}</h3>
+            <p>{item.description}</p>
 
-        <p>
-          Crea un sobre único con sus fotos, un mensaje especial, el tiempo que
-          llevan juntos y la canción que forma parte de vuestra historia.
-        </p>
-
-        <div class="card-detail">
-          <BadgeCheck size={17} />
-          <span>Personalizado de principio a fin</span>
-        </div>
-      </article>
-
-      <article class="benefit-card featured">
-        <span class="badge-tag">Acceso inmediato</span>
-
-        <div class="benefit-icon icon-delivery">
-          <MailCheck size={32} strokeWidth={1.9} />
-        </div>
-
-        <span class="card-kicker">Sin esperas</span>
-
-        <h3>Recíbelo apenas se confirme tu compra</h3>
-
-        <p>
-          Una vez aprobado el pago, recibes el acceso en tu
-          <strong>correo electrónico</strong> y en tu área de miembros de
-          <strong>Hotmart</strong>, disponible cuando quieras.
-        </p>
-
-        <div class="card-detail">
-          <Zap size={17} />
-          <span>Entrega digital automática</span>
-        </div>
-      </article>
-
-      <article class="benefit-card">
-        <div class="benefit-icon icon-secure">
-          <ShieldCheck size={32} strokeWidth={1.9} />
-        </div>
-
-        <span class="card-kicker">Compra protegida</span>
-
-        <h3>Pago seguro para Latinoamérica</h3>
-
-        <p>
-          Compra de forma segura a través de Hotmart, con diferentes métodos de
-          pago disponibles según tu país, como tarjetas, transferencias y
-          opciones locales.
-        </p>
-
-        <div class="card-detail">
-          <LockKeyhole size={17} />
-          <span>Procesamiento seguro por Hotmart</span>
-        </div>
-      </article>
+            <div class="card-detail">
+              <svelte:component this={item.detailIcon} size={16} />
+              <span>{item.detailText}</span>
+            </div>
+          </article>
+        {/each}
+      {/each}
     </div>
+  </div>
 
+  <!-- Trava de Segurança e Pagamento -->
+  <div class="container">
     <div class="trust-strip">
       <div class="trust-item">
         <div class="trust-icon">
@@ -135,48 +148,32 @@
 </section>
 
 <style>
+  @import url("https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;500;600;700;800&display=swap");
+
   .benefits {
     position: relative;
-    padding: 110px 0 90px;
+    padding: 75px 0 65px;
     overflow: hidden;
     background: radial-gradient(
         circle at 50% 0%,
         rgba(255, 77, 109, 0.08),
-        transparent 32%
+        transparent 40%
       ),
       linear-gradient(180deg, #fffafa 0%, #ffffff 55%, #fff8f9 100%);
+    font-family: "Poppins", sans-serif;
   }
 
-  .benefits::before,
-  .benefits::after {
-    content: "";
-    position: absolute;
-    border-radius: 999px;
-    pointer-events: none;
-    filter: blur(2px);
-  }
-
-  .benefits::before {
-    width: 420px;
-    height: 420px;
-    top: -230px;
-    left: -180px;
-    background: rgba(255, 77, 109, 0.045);
-  }
-
-  .benefits::after {
-    width: 360px;
-    height: 360px;
-    right: -160px;
-    bottom: -180px;
-    background: rgba(201, 24, 74, 0.04);
+  .container {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 20px;
   }
 
   .section-header {
     position: relative;
     z-index: 1;
-    max-width: 780px;
-    margin: 0 auto 58px;
+    max-width: 720px;
+    margin: 0 auto 35px;
     text-align: center;
   }
 
@@ -184,369 +181,262 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-
-    padding: 8px 14px;
-    margin-bottom: 18px;
-
+    padding: 6px 16px;
+    margin-bottom: 14px;
     border: 1px solid #ffd4dc;
     border-radius: 999px;
-
-    background: rgba(255, 255, 255, 0.84);
-
+    background: rgba(255, 255, 255, 0.9);
     color: #d91e4f;
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     font-weight: 800;
-    letter-spacing: 0.13em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-
-    box-shadow: 0 8px 30px rgba(201, 24, 74, 0.06);
   }
 
   .section-title {
     margin: 0;
-
-    font-family: "Poppins", sans-serif;
-    font-size: clamp(2.3rem, 5vw, 3.8rem);
-    font-weight: 800;
-    line-height: 1.08;
-    letter-spacing: -0.04em;
-
     color: #260b12;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
   }
 
   .section-title span {
     display: block;
-    margin-top: 5px;
-
+    margin-top: 4px;
     font-family: "Great Vibes", cursive;
-    font-size: 1.18em;
+    font-size: 1.2em;
     font-weight: 400;
-    letter-spacing: 0;
-
     color: #e61e55;
   }
 
   .section-subtitle {
-    max-width: 620px;
-    margin: 20px auto 0;
-
+    max-width: 580px;
+    margin: 12px auto 0;
     color: #7c6067;
     font-size: 1rem;
-    line-height: 1.75;
+    line-height: 1.5;
   }
 
-  .benefits-grid {
+  /* ESTRUTURA DO CARROSSEL INFINITO (MARQUEE) */
+  .marquee-wrapper {
+    width: 100%;
+    overflow: hidden;
     position: relative;
-    z-index: 1;
-
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 22px;
-
-    align-items: stretch;
+    padding: 15px 0 25px;
+    /* Máscara de transparência nas pontas para suavizar a transição */
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      black 8%,
+      black 92%,
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      black 8%,
+      black 92%,
+      transparent 100%
+    );
   }
 
+  .marquee-track {
+    display: flex;
+    gap: 20px;
+    width: max-content;
+    /* Velocidade ajustada bem devagar (28 segundos) para permitir a leitura */
+    animation: scroll-left 28s linear infinite;
+  }
+
+  /* Pausa a animação ao passar o mouse ou segurar com o dedo */
+  .marquee-wrapper:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes scroll-left {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* CARDS DO CARROSSEL */
   .benefit-card {
     position: relative;
-
+    width: 310px;
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
-
-    min-height: 420px;
-    padding: 34px 30px 30px;
-
-    overflow: hidden;
-
+    padding: 26px 24px;
     border: 1px solid #f3e5e8;
-    border-radius: 28px;
-
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.98) 0%,
-      rgba(255, 252, 253, 0.98) 100%
-    );
-
-    box-shadow:
-      0 1px 2px rgba(40, 10, 18, 0.03),
-      0 18px 55px rgba(98, 34, 48, 0.055);
-
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 8px 25px rgba(98, 34, 48, 0.04);
     transition:
       transform 0.28s ease,
-      box-shadow 0.28s ease,
       border-color 0.28s ease;
   }
 
-  .benefit-card::before {
-    content: "";
-    position: absolute;
-    width: 150px;
-    height: 150px;
-    top: -65px;
-    right: -65px;
-
-    border-radius: 50%;
-
-    background: rgba(255, 77, 109, 0.045);
-  }
-
   .benefit-card:hover {
-    transform: translateY(-7px);
+    transform: translateY(-4px);
     border-color: #ffd1da;
-
-    box-shadow:
-      0 2px 4px rgba(40, 10, 18, 0.025),
-      0 28px 70px rgba(201, 24, 74, 0.1);
   }
 
   .benefit-card.featured {
     border-color: #ffbdca;
-
-    background: radial-gradient(
-        circle at 80% 0%,
-        rgba(255, 77, 109, 0.08),
-        transparent 32%
-      ),
-      linear-gradient(180deg, #ffffff 0%, #fff8fa 100%);
-
-    box-shadow: 0 22px 65px rgba(201, 24, 74, 0.105);
+    background: linear-gradient(180deg, #ffffff 0%, #fff8fa 100%);
   }
 
   .badge-tag {
     position: absolute;
-    top: 18px;
-    right: 18px;
-
-    padding: 7px 12px;
-
+    top: 16px;
+    right: 16px;
+    padding: 4px 10px;
     border-radius: 999px;
-
     background: #fff0f4;
-
     color: #db1f51;
-    font-size: 0.68rem;
+    font-size: 0.62rem;
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
   .benefit-icon {
-    position: relative;
-    z-index: 1;
-
-    width: 64px;
-    height: 64px;
-
+    width: 52px;
+    height: 52px;
     display: flex;
     align-items: center;
     justify-content: center;
-
-    margin-bottom: 27px;
-
-    border-radius: 19px;
+    margin-bottom: 18px;
+    border-radius: 14px;
   }
 
-  .icon-romantic {
-    background: linear-gradient(145deg, #fff1f5, #ffe2e9);
-
+  .icon-envelope {
+    background: #ffe2e9;
     color: #ed2558;
   }
-
-  .icon-delivery {
-    background: linear-gradient(145deg, #fff0f4, #ffdce5);
-
+  .icon-music {
+    background: #ffdce5;
     color: #d91e4f;
   }
-
-  .icon-secure {
-    background: linear-gradient(145deg, #fff8e9, #fff0c9);
-
-    color: #bd8b19;
+  .icon-clock {
+    background: #ffe4cc;
+    color: #e67e22;
+  }
+  .icon-mobile {
+    background: #d0e5ff;
+    color: #2563eb;
   }
 
   .card-kicker {
-    margin-bottom: 9px;
-
+    margin-bottom: 6px;
     color: #d72952;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 800;
-    letter-spacing: 0.11em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
   .benefit-card h3 {
-    margin: 0 0 14px;
-
-    font-family: "Poppins", sans-serif;
+    margin: 0 0 8px;
     color: #331017;
-    font-size: 1.35rem;
-    font-weight: 750;
+    font-size: 1.15rem;
+    font-weight: 700;
     line-height: 1.3;
-    letter-spacing: -0.025em;
   }
 
   .benefit-card p {
     margin: 0;
-
-    color: #806168;
-    font-size: 0.96rem;
-    line-height: 1.75;
-  }
-
-  .benefit-card p strong {
-    color: #4b2029;
-    font-weight: 700;
+    color: #72525a;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    flex: 1;
   }
 
   .card-detail {
     display: flex;
     align-items: center;
-    gap: 9px;
-
-    margin-top: auto;
-    padding-top: 25px;
-
+    gap: 8px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px dashed #f5e1e5;
     color: #b2294b;
-    font-size: 0.82rem;
-    font-weight: 650;
+    font-size: 0.78rem;
+    font-weight: 600;
   }
 
+  /* TRUST STRIP */
   .trust-strip {
     position: relative;
     z-index: 1;
-
     display: grid;
     grid-template-columns: 1fr auto 1fr auto 1fr;
     align-items: center;
-
-    gap: 28px;
-
-    max-width: 1020px;
-    margin: 42px auto 0;
-    padding: 22px 28px;
-
+    gap: 20px;
+    max-width: 960px;
+    margin: 25px auto 0;
+    padding: 18px 24px;
     border: 1px solid #f0e2e5;
-    border-radius: 24px;
-
-    background: rgba(255, 255, 255, 0.82);
-
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-
-    box-shadow: 0 14px 45px rgba(71, 28, 37, 0.05);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(71, 28, 37, 0.04);
   }
 
   .trust-item {
     display: flex;
     align-items: center;
-    justify-content: center;
     gap: 12px;
   }
 
   .trust-icon {
-    flex: 0 0 auto;
-
-    width: 38px;
-    height: 38px;
-
+    width: 36px;
+    height: 36px;
     display: flex;
     align-items: center;
     justify-content: center;
-
-    border-radius: 12px;
-
+    border-radius: 10px;
     background: #fff0f4;
     color: #df2554;
+    flex-shrink: 0;
   }
 
-  .trust-item div:last-child {
+  .trust-item div {
     display: flex;
     flex-direction: column;
-    gap: 2px;
   }
 
   .trust-item strong {
     color: #402028;
-    font-size: 0.83rem;
-    font-weight: 750;
+    font-size: 0.82rem;
+    font-weight: 700;
   }
 
   .trust-item span {
     color: #9a7a81;
-    font-size: 0.73rem;
-    line-height: 1.35;
+    font-size: 0.72rem;
   }
 
   .trust-divider {
     width: 1px;
-    height: 42px;
-
+    height: 36px;
     background: #efe1e4;
   }
 
-  @media (max-width: 900px) {
-    .benefits-grid {
-      grid-template-columns: 1fr;
-      max-width: 620px;
-      margin: 0 auto;
-    }
-
-    .benefit-card {
-      min-height: auto;
-    }
-
+  @media (max-width: 820px) {
     .trust-strip {
       grid-template-columns: 1fr;
-      gap: 16px;
-
-      max-width: 620px;
-      padding: 20px;
+      gap: 14px;
+      padding: 18px;
     }
 
     .trust-divider {
       width: 100%;
       height: 1px;
-    }
-
-    .trust-item {
-      justify-content: flex-start;
-    }
-  }
-
-  @media (max-width: 600px) {
-    .benefits {
-      padding: 72px 0 64px;
-    }
-
-    .section-header {
-      margin-bottom: 40px;
-      padding: 0 16px;
-    }
-
-    .section-title {
-      font-size: 2.35rem;
-    }
-
-    .section-subtitle {
-      font-size: 0.94rem;
-    }
-
-    .benefits-grid {
-      gap: 16px;
-      padding: 0 14px;
-    }
-
-    .benefit-card {
-      padding: 28px 24px 26px;
-      border-radius: 24px;
-    }
-
-    .benefit-card h3 {
-      font-size: 1.2rem;
-    }
-
-    .trust-strip {
-      margin: 30px 14px 0;
-      border-radius: 20px;
     }
   }
 </style>

@@ -12,6 +12,8 @@
   import StepPayment from "$lib/components/Checkout/StepPayment.svelte";
   import {
     checkoutStore,
+    products,
+    selectProduct,
     setCurrentStep,
     resetCheckout,
   } from "$lib/stores/checkoutStore";
@@ -35,9 +37,20 @@
 
   $: ({ currentStep } = $checkoutStore);
 
-  function startCheckout() {
+  function startCheckout(planId?: string) {
+    const selectedPlan = planId
+      ? {
+          plan_esencial: products.find((product) => product.id === "1"),
+          plan_eterna: products.find((product) => product.id === "2"),
+        }[planId]
+      : undefined;
+
+    if (selectedPlan) {
+      selectProduct(selectedPlan);
+    }
+
     showCheckout = true;
-    setCurrentStep(0);
+    setCurrentStep(selectedPlan ? 1 : 0);
 
     if (!viewContentTracked && typeof fbq !== "undefined") {
       track("view_content");
@@ -152,8 +165,6 @@
       <strong>Descuento exclusivo solo hoy</strong>
       <span class="offer-separator">—</span>
       {dayNumber} de {currentMonth}
-      <span class="offer-separator">·</span>
-      <strong>Sobre del Amor por $4.90 USD</strong>
     </span>
   </div>
 </div>
@@ -162,6 +173,7 @@
   <Hero onStartCheckout={startCheckout} />
   <SocialProof />
   <Benefits />
+  <Templates onStartCheckout={startCheckout} />
   <HowItWorks onStartCheckout={startCheckout} />
 {:else}
   <div class="checkout-container">

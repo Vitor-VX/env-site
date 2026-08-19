@@ -1,404 +1,1093 @@
 <script lang="ts">
+  import { onMount, onDestroy } from "svelte";
   import {
-    CheckCircle2,
+    Check,
+    ShieldCheck,
+    Zap,
     Sparkles,
-    Layout,
-    MousePointerClick,
-    X,
+    Star,
+    RefreshCw,
   } from "lucide-svelte";
 
-  const packages = [
-    {
-      id: "minimalist",
-      name: "Pacote Minimalista",
-      description: "Design moderno com foco na tipografia e elegância.",
-      tag: "Mais Escolhido",
-      mainImg:
-        "https://files.botsync.site/modelos-certificados/certificado_02_sem_img.png",
-      premiumImg:
-        "https://files.botsync.site/modelos-certificados/certificado_02_com_img.png",
-    },
-    {
-      id: "classic",
-      name: "Pacote Vintage",
-      description: "Estilo vintage que remete às certidões tradicionais.",
-      tag: "Elegante",
-      mainImg:
-        "https://files.botsync.site/modelos-certificados/modelo_padrao.jpeg",
-      premiumImg:
-        "https://files.botsync.site/modelos-certificados/certificado_01_com_img.png",
-    },
-  ];
+  export let onStartCheckout: (planId: string) => void = () => {};
 
-  let activePackage: string | null = null;
+  let minutes = "10";
+  let seconds = "00";
+  let timerInterval: ReturnType<typeof setInterval> | undefined;
 
-  function togglePackage(id: string) {
-    activePackage = activePackage === id ? null : id;
+  function updateDisplay(totalSeconds: number) {
+    const safeSeconds = Math.max(0, totalSeconds);
+
+    const m = Math.floor(safeSeconds / 60);
+    const s = Math.floor(safeSeconds % 60);
+
+    minutes = m < 10 ? `0${m}` : `${m}`;
+    seconds = s < 10 ? `0${s}` : `${s}`;
+  }
+
+  onMount(() => {
+    const STORAGE_KEY = "sobre_amor_offer_deadline";
+    const DURATION_MS = 10 * 60 * 1000;
+
+    let deadline = localStorage.getItem(STORAGE_KEY);
+
+    if (!deadline || isNaN(Number(deadline))) {
+      deadline = (Date.now() + DURATION_MS).toString();
+      localStorage.setItem(STORAGE_KEY, deadline);
+    }
+
+    let diffInSeconds = Math.floor((Number(deadline) - Date.now()) / 1000);
+
+    /*
+     * Se a oferta já expirou, reinicia o contador.
+     * Se você quiser que a oferta desapareça depois dos
+     * 10 minutos, podemos mudar essa lógica depois.
+     */
+    if (diffInSeconds <= 0) {
+      deadline = (Date.now() + DURATION_MS).toString();
+      localStorage.setItem(STORAGE_KEY, deadline);
+      diffInSeconds = 10 * 60;
+    }
+
+    updateDisplay(diffInSeconds);
+
+    timerInterval = setInterval(() => {
+      diffInSeconds -= 1;
+
+      if (diffInSeconds <= 0) {
+        diffInSeconds = 0;
+
+        if (timerInterval) {
+          clearInterval(timerInterval);
+        }
+      }
+
+      updateDisplay(diffInSeconds);
+    }, 1000);
+  });
+
+  onDestroy(() => {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+    }
+  });
+
+  function handleCheckout(planId: string) {
+    if (typeof onStartCheckout === "function") {
+      onStartCheckout(planId);
+    }
   }
 </script>
 
-<section class="templates-showcase">
+<section class="checkout-section" id="checkout">
   <div class="container">
-    <div class="text-center mb-8">
-      <div class="badge-mini">
-        <Sparkles size={14} fill="currentColor" />
-        <span>Design & Estilo</span>
+    <!-- TIMER / OFERTA -->
+    <div class="timer-card">
+      <div class="timer-badge">
+        <Sparkles size={13} strokeWidth={2.4} />
+        <span>Descuento exclusivo</span>
       </div>
-      <h2 class="section-title">Escolha seu Modelo</h2>
-      <p class="subtitle">
-        O plano padrão inclui a versão <strong>Sem Foto</strong>. Ao garantir o
-        Certificado do Amor Premium, você também recebe a versão com
-        <strong>Foto do Casal</strong>.
+
+      <h2 class="timer-title">
+        Oferta especial
+        <span class="serif-italic">por tiempo limitado</span>
+      </h2>
+
+      <p class="timer-subtitle">
+        Tu descuento del <strong>70%</strong> queda reservado durante
+        <strong>10 minutos</strong>.
       </p>
+
+      <div class="timer-display">
+        <div class="timer-unit">
+          <div class="timer-box">
+            {minutes}
+          </div>
+
+          <span class="timer-label"> MINUTOS </span>
+        </div>
+
+        <span class="timer-dots"> : </span>
+
+        <div class="timer-unit">
+          <div class="timer-box">
+            {seconds}
+          </div>
+
+          <span class="timer-label"> SEGUNDOS </span>
+        </div>
+      </div>
+
+      <p class="timer-note">Después, el precio puede volver al valor normal.</p>
     </div>
 
-    <div class="packages-grid">
-      {#each packages as pack}
-        <div
-          class="package-card"
-          class:expanded={activePackage === pack.id}
-          on:click={() => togglePackage(pack.id)}
-          role="button"
-          tabindex="0"
-        >
-          <!-- UI Elements -->
-          <div class="card-ui-top">
-            <div class="badge-tag">{pack.tag}</div>
-            <div
-              class="instruction-tap"
-              class:active-instruction={activePackage === pack.id}
-            >
-              {#if activePackage === pack.id}
-                <X size={14} />
-                <span>Fechar</span>
-              {:else}
-                <MousePointerClick size={14} />
-                <span>Ver os dois</span>
-              {/if}
-            </div>
-          </div>
+    <!-- PLANOS -->
+    <div class="pricing-grid">
+      <!-- PLANO ESSENCIAL -->
+      <article class="plan-card standard">
+        <div class="plan-head">
+          <span class="plan-eyebrow"> Esencial </span>
 
-          <!-- Stack de Cartas -->
-          <div class="cards-stack">
-            <div class="card-item premium">
-              <img src={pack.premiumImg} alt="Versão Com Foto" />
-              <div class="label-premium">
-                <Sparkles size={10} fill="white" /> Versão com Foto
-              </div>
+          <h3 class="plan-name">Plan Sobre Esencial</h3>
+
+          <p class="plan-desc">
+            Ideal para crear un detalle romántico, bonito y especial.
+          </p>
+
+          <div class="price-wrapper">
+            <span class="old-price"> USD 14.90 </span>
+
+            <div class="price-main">
+              <span class="currency">USD</span>
+              <span class="amount">4.90</span>
             </div>
 
-            <div class="card-item standard">
-              <img src={pack.mainImg} alt="Versão Padrão" />
-              <div class="label-standard">Versão Padrão (Sem Foto)</div>
-            </div>
-          </div>
-
-          <!-- Informações -->
-          <div class="package-info">
-            <h3>{pack.name}</h3>
-            <p>{pack.description}</p>
-
-            <div class="features">
-              <div class="feature">
-                <CheckCircle2 size={16} color="#c9184a" />
-                <span>Alta Definição</span>
-              </div>
-              <div class="feature">
-                <CheckCircle2 size={16} color="#c9184a" />
-                <span>Pronto para Imprimir</span>
-              </div>
-            </div>
+            <span class="price-sub"> Pago único · Sin suscripción </span>
           </div>
         </div>
-      {/each}
+
+        <div class="divider"></div>
+
+        <ul class="features-list">
+          <li>
+            <div class="icon-check">
+              <Check size={12} strokeWidth={3} />
+            </div>
+
+            <span>
+              <strong>1 Sobre Digital</strong> personalizado
+            </span>
+          </li>
+
+          <li>
+            <div class="icon-check">
+              <Check size={12} strokeWidth={3} />
+            </div>
+
+            <span> Hasta 3 fotos especiales </span>
+          </li>
+
+          <li>
+            <div class="icon-check">
+              <Check size={12} strokeWidth={3} />
+            </div>
+
+            <span> Tu carta o mensaje romántico </span>
+          </li>
+
+          <li>
+            <div class="icon-check">
+              <Check size={12} strokeWidth={3} />
+            </div>
+
+            <span> Canción de fondo a elección </span>
+          </li>
+
+          <li>
+            <div class="icon-check">
+              <Check size={12} strokeWidth={3} />
+            </div>
+
+            <span> Contador de tiempo juntos </span>
+          </li>
+
+          <li>
+            <div class="icon-check">
+              <Check size={12} strokeWidth={3} />
+            </div>
+
+            <span> Acceso garantizado por 1 año </span>
+          </li>
+        </ul>
+
+        <button
+          type="button"
+          class="btn-checkout secondary"
+          on:click={() => handleCheckout("plan_esencial")}
+        >
+          Elegir Plan Esencial
+        </button>
+      </article>
+
+      <!-- PLANO MEMORIA ETERNA -->
+      <article class="plan-card featured">
+        <div class="cro-badge">
+          <Star size={12} strokeWidth={2.5} fill="currentColor" />
+
+          <span>MÁS POPULAR</span>
+        </div>
+
+        <div class="plan-head">
+          <span class="plan-eyebrow featured-eyebrow"> Mejor elección </span>
+
+          <h3 class="plan-name">Plan Memoria Eterna</h3>
+
+          <p class="plan-desc">
+            La experiencia completa para guardar vuestro recuerdo para siempre.
+          </p>
+
+          <div class="price-wrapper">
+            <span class="old-price"> USD 24.90 </span>
+
+            <div class="price-main highlight">
+              <span class="currency">USD</span>
+              <span class="amount">7.90</span>
+            </div>
+
+            <span class="price-sub"> Pago único · Acceso para siempre </span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <ul class="features-list">
+          <li class="highlight-item">
+            <div class="icon-check fill">
+              <Check size={12} strokeWidth={3} />
+            </div>
+
+            <span>
+              <strong>Todo lo del Plan Esencial +</strong>
+            </span>
+          </li>
+
+          <li>
+            <div class="icon-check fill">
+              <Check size={12} strokeWidth={3} />
+            </div>
+
+            <span> Enlace 100% personalizado </span>
+          </li>
+
+          <li>
+            <div class="icon-check fill">
+              <Check size={12} strokeWidth={3} />
+            </div>
+
+            <span> Fotos e imágenes en alta calidad </span>
+          </li>
+
+          <li>
+            <div class="icon-check fill">
+              <Check size={12} strokeWidth={3} />
+            </div>
+
+            <span>
+              <strong>Acceso VITALICIO</strong>
+            </span>
+          </li>
+
+          <li>
+            <div class="icon-check fill">
+              <Check size={12} strokeWidth={3} />
+            </div>
+
+            <span> Soporte prioritario por WhatsApp </span>
+          </li>
+        </ul>
+
+        <button
+          type="button"
+          class="btn-checkout primary"
+          on:click={() => handleCheckout("plan_eterna")}
+        >
+          Elegir Memoria Eterna
+        </button>
+      </article>
     </div>
 
-    <div class="footer-stats">
-      <div class="stat">
-        <Layout size={20} />
-        <span>Designs exclusivos e autorais</span>
+    <!-- GARANTIAS -->
+    <div class="trust-footer">
+      <div class="trust-item">
+        <ShieldCheck size={17} strokeWidth={2.2} class="trust-icon" />
+
+        <span> Pago 100% seguro </span>
+      </div>
+
+      <div class="trust-dot"></div>
+
+      <div class="trust-item">
+        <Zap size={17} strokeWidth={2.2} class="trust-icon" />
+
+        <span> Entrega inmediata </span>
+      </div>
+
+      <div class="trust-dot"></div>
+
+      <div class="trust-item">
+        <RefreshCw size={17} strokeWidth={2.2} class="trust-icon" />
+
+        <span> Sin mensualidades </span>
       </div>
     </div>
   </div>
 </section>
 
 <style>
-  .templates-showcase {
-    padding: 80px 0;
-    background: #fffafa;
-    overflow: hidden;
+  @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500;1,600&display=swap");
+
+  :global(*) {
+    box-sizing: border-box;
   }
 
-  .badge-mini {
+  .checkout-section {
+    position: relative;
+
+    padding: 72px 0 84px;
+
+    background: radial-gradient(
+        circle at 50% 0%,
+        rgba(255, 232, 238, 0.7) 0%,
+        rgba(255, 250, 251, 0) 36%
+      ),
+      #fffafb;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    color: #29191d;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 960px;
+
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* ==============================
+     TIMER
+  ============================== */
+
+  .timer-card {
+    width: 100%;
+    max-width: 670px;
+
+    margin: 0 auto 52px;
+
+    text-align: center;
+  }
+
+  .timer-badge {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    background: #ffe3e3;
-    color: #e63946;
-    padding: 8px 20px;
-    border-radius: 50px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    margin-bottom: 20px;
-  }
+    justify-content: center;
 
-  .section-title {
-    font-family: "Great Vibes", cursive;
-    color: #5e0b15;
-    font-size: clamp(2.8rem, 8vw, 4.2rem);
-    margin-bottom: 15px;
-    line-height: 1;
-  }
-
-  .subtitle {
-    color: #8d5b5b;
-    font-size: 1.1rem;
-    max-width: 650px;
-    margin: 0 auto 40px;
-    line-height: 1.6;
-    text-align: center;
-    padding: 0 20px;
-  }
-
-  .packages-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-    gap: 40px;
-    max-width: 1100px;
-    margin: 0 auto 60px;
-    padding: 0 20px;
-  }
-
-  .package-card {
-    background: white;
-    border-radius: 35px;
-    padding: 80px 25px 35px;
-    border: 1px solid #feeafa;
-    box-shadow: 0 10px 30px rgba(74, 14, 14, 0.04);
-    position: relative;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    cursor: pointer;
-    overflow: hidden;
-  }
-
-  .package-card:hover {
-    border-color: #ffccd5;
-    transform: translateY(-5px);
-  }
-
-  .card-ui-top {
-    position: absolute;
-    top: 25px;
-    left: 0;
-    width: 100%;
-    padding: 0 25px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    z-index: 40;
-  }
-
-  .badge-tag {
-    background: #5e0b15;
-    color: white;
-    padding: 6px 14px;
-    border-radius: 50px;
-    font-size: 0.65rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-
-  .instruction-tap {
-    display: flex;
-    align-items: center;
     gap: 6px;
-    color: #c9184a;
-    font-size: 0.7rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    background: #fff0f3;
+
+    margin-bottom: 14px;
     padding: 6px 12px;
-    border-radius: 50px;
-    transition: 0.3s;
-    border: 1px solid #ffccd5;
-    white-space: nowrap;
-  }
 
-  .active-instruction {
-    background: #c9184a;
-    color: white;
-    border-color: #c9184a;
-  }
+    border: 1px solid #ffdce4;
+    border-radius: 999px;
 
-  .cards-stack {
-    position: relative;
-    height: 320px;
-    width: 100%;
-    margin-bottom: 30px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    perspective: 1200px;
-  }
+    background: #fff2f5;
+    color: #e9365b;
 
-  .card-item {
-    position: absolute;
-    width: 195px;
-    left: 50%; /* Âncora central */
-    aspect-ratio: 3/4.2;
-    border-radius: 14px;
-    overflow: hidden;
-    background: white;
-    border: 3px solid white;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-    transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .card-item img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    pointer-events: none;
-  }
-
-  .label-standard,
-  .label-premium {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: rgba(0, 0, 0, 0.75);
-    color: white;
-    padding: 8px;
-    font-size: 0.65rem;
-    font-weight: 700;
-    text-align: center;
-    backdrop-filter: blur(4px);
-  }
-
-  .label-premium {
-    background: rgba(201, 24, 74, 0.95);
-  }
-
-  /* Posição Inicial (Sobrepostas e Centralizadas) */
-  .premium {
-    z-index: 1;
-    opacity: 0.5;
-    transform: translateX(-55%) rotate(-6deg);
-  }
-
-  .standard {
-    z-index: 2;
-    transform: translateX(-45%) rotate(3deg);
-  }
-
-  /* Posição Expandida */
-  .package-card.expanded .premium {
-    transform: translateX(calc(-50% - 85px)) rotate(-10deg) scale(1.05);
-    opacity: 1;
-    z-index: 10;
-  }
-
-  .package-card.expanded .standard {
-    transform: translateX(calc(-50% + 85px)) rotate(8deg) scale(1.05);
-    opacity: 1;
-    z-index: 10;
-  }
-
-  /* Hover Desktop */
-  @media (min-width: 1024px) {
-    .package-card:hover:not(.expanded) .premium {
-      transform: translateX(-65%) rotate(-8deg);
-      opacity: 0.8;
-    }
-    .package-card:hover:not(.expanded) .standard {
-      transform: translateX(-35%) rotate(5deg);
-    }
-  }
-
-  .package-info h3 {
-    font-family: "Poppins", sans-serif;
-    font-size: 1.4rem;
-    color: #4a0e0e;
-    margin-bottom: 8px;
-    font-weight: 700;
-    text-align: center;
-  }
-
-  .package-info p {
-    color: #8d5b5b;
-    font-size: 0.95rem;
-    margin-bottom: 25px;
-    text-align: center;
-    line-height: 1.5;
-  }
-
-  .features {
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-    flex-wrap: wrap;
-  }
-
-  .feature {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.7rem;
-    color: #5e0b15;
+    font-size: 0.67rem;
     font-weight: 800;
+
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.075em;
   }
 
-  .footer-stats {
+  .timer-title {
+    max-width: 620px;
+
+    margin: 0 auto 10px;
+
+    color: #29191d;
+
+    font-size: clamp(1.8rem, 4vw, 2.45rem);
+    font-weight: 800;
+
+    line-height: 1.15;
+    letter-spacing: -0.04em;
+  }
+
+  .serif-italic {
+    display: inline-block;
+
+    margin-left: 4px;
+
+    font-family: "Playfair Display", serif;
+    font-style: italic;
+    font-weight: 600;
+
+    color: #ed3157;
+
+    letter-spacing: -0.02em;
+  }
+
+  .timer-subtitle {
+    max-width: 520px;
+
+    margin: 0 auto 23px;
+
+    color: #826a70;
+
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  .timer-subtitle strong {
+    color: #e9365b;
+    font-weight: 750;
+  }
+
+  .timer-display {
     display: flex;
+
+    align-items: flex-start;
+    justify-content: center;
+
+    gap: 9px;
+  }
+
+  .timer-unit {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 7px;
+  }
+
+  .timer-box {
+    display: flex;
+
+    width: 64px;
+    height: 60px;
+
     align-items: center;
     justify-content: center;
-    margin-top: 40px;
-    padding-top: 30px;
-    border-top: 1px solid #ffccd5;
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 15px;
+
+    background: #302024;
+    color: #ffffff;
+
+    box-shadow:
+      0 2px 4px rgba(37, 20, 25, 0.04),
+      0 10px 24px rgba(37, 20, 25, 0.12);
+
+    font-size: 1.7rem;
+    font-weight: 800;
+
+    line-height: 1;
+    letter-spacing: -0.045em;
   }
 
-  .stat {
+  .timer-dots {
     display: flex;
+
+    height: 60px;
+
     align-items: center;
-    gap: 10px;
-    color: #5e0b15;
-    font-weight: 600;
-    font-size: 0.95rem;
+
+    color: #c9afb5;
+
+    font-size: 1.55rem;
+    font-weight: 800;
   }
+
+  .timer-label {
+    color: #a28b91;
+
+    font-size: 0.58rem;
+    font-weight: 800;
+
+    letter-spacing: 0.1em;
+  }
+
+  .timer-note {
+    margin: 14px 0 0;
+
+    color: #ac969b;
+
+    font-size: 0.7rem;
+    font-weight: 500;
+  }
+
+  /* ==============================
+     GRID DE PLANOS
+  ============================== */
+
+  .pricing-grid {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 18px;
+
+    align-items: stretch;
+
+    margin-bottom: 30px;
+  }
+
+  /* ==============================
+     CARD
+  ============================== */
+
+  .plan-card {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    padding: 30px;
+
+    overflow: visible;
+
+    border: 1px solid #eee3e6;
+    border-radius: 22px;
+
+    background: #ffffff;
+
+    box-shadow:
+      0 2px 4px rgba(42, 24, 29, 0.015),
+      0 12px 30px rgba(42, 24, 29, 0.035);
+
+    transition:
+      transform 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .plan-card:hover {
+    transform: translateY(-3px);
+
+    box-shadow:
+      0 3px 6px rgba(42, 24, 29, 0.025),
+      0 18px 38px rgba(42, 24, 29, 0.065);
+  }
+
+  .plan-card.featured {
+    border-color: #f0a2b2;
+
+    box-shadow:
+      0 2px 4px rgba(233, 54, 91, 0.025),
+      0 16px 36px rgba(233, 54, 91, 0.08);
+  }
+
+  /* ==============================
+     BADGE POPULAR
+  ============================== */
+
+  .cro-badge {
+    position: absolute;
+
+    top: -12px;
+    left: 24px;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+
+    padding: 6px 11px;
+
+    border-radius: 999px;
+
+    background: #ed3157;
+    color: #ffffff;
+
+    box-shadow: 0 5px 14px rgba(237, 49, 87, 0.2);
+
+    font-size: 0.62rem;
+    font-weight: 800;
+
+    letter-spacing: 0.055em;
+  }
+
+  /* ==============================
+     CABEÇALHO DO PLANO
+  ============================== */
+
+  .plan-head {
+    min-width: 0;
+  }
+
+  .plan-eyebrow {
+    display: block;
+
+    margin-bottom: 8px;
+
+    color: #a0898f;
+
+    font-size: 0.65rem;
+    font-weight: 800;
+
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .featured-eyebrow {
+    color: #e9365b;
+  }
+
+  .plan-name {
+    margin: 0 0 6px;
+
+    color: #2a191d;
+
+    font-size: 1.18rem;
+    font-weight: 800;
+
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+  }
+
+  .plan-desc {
+    max-width: 330px;
+
+    margin: 0 0 22px;
+
+    color: #8d757b;
+
+    font-size: 0.81rem;
+
+    line-height: 1.55;
+  }
+
+  /* ==============================
+     PREÇO
+  ============================== */
+
+  .price-wrapper {
+    margin-bottom: 4px;
+  }
+
+  .old-price {
+    display: block;
+
+    margin-bottom: 7px;
+
+    color: #b29ca1;
+
+    font-size: 0.78rem;
+    font-weight: 500;
+
+    text-decoration: line-through;
+  }
+
+  .price-main {
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 5px;
+
+    margin-bottom: 8px;
+
+    color: #27181c;
+  }
+
+  .price-main.highlight {
+    color: #e9365b;
+  }
+
+  .price-main .currency {
+    margin-top: 6px;
+
+    font-size: 0.78rem;
+    font-weight: 750;
+
+    letter-spacing: -0.01em;
+  }
+
+  .price-main .amount {
+    font-size: 2.85rem;
+    font-weight: 800;
+
+    line-height: 0.9;
+    letter-spacing: -0.065em;
+  }
+
+  .price-sub {
+    display: block;
+
+    color: #998288;
+
+    font-size: 0.7rem;
+    font-weight: 500;
+
+    line-height: 1.4;
+  }
+
+  /* ==============================
+     DIVISOR
+  ============================== */
+
+  .divider {
+    width: 100%;
+    height: 1px;
+
+    margin: 22px 0;
+
+    background: #f0e6e8;
+  }
+
+  /* ==============================
+     BENEFÍCIOS
+  ============================== */
+
+  .features-list {
+    display: flex;
+    flex-direction: column;
+
+    flex-grow: 1;
+
+    gap: 1px;
+
+    margin: 0 0 26px;
+    padding: 0;
+
+    list-style: none;
+  }
+
+  .features-list li {
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 10px;
+
+    padding: 6px 0;
+
+    color: #594348;
+
+    font-size: 0.81rem;
+    font-weight: 500;
+
+    line-height: 1.45;
+  }
+
+  .features-list li strong {
+    font-weight: 750;
+  }
+
+  .icon-check {
+    display: flex;
+
+    width: 19px;
+    height: 19px;
+
+    flex: 0 0 19px;
+
+    align-items: center;
+    justify-content: center;
+
+    margin-top: 1px;
+
+    border-radius: 999px;
+
+    background: #fff0f3;
+    color: #e9365b;
+  }
+
+  .icon-check.fill {
+    background: #ed3157;
+    color: #ffffff;
+  }
+
+  .highlight-item {
+    color: #e9365b !important;
+  }
+
+  /* ==============================
+     BOTÕES
+  ============================== */
+
+  .btn-checkout {
+    display: flex;
+
+    width: 100%;
+    min-height: 50px;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 13px 16px;
+
+    border-radius: 13px;
+
+    font-family: inherit;
+
+    font-size: 0.86rem;
+    font-weight: 750;
+
+    line-height: 1.2;
+
+    cursor: pointer;
+
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease,
+      background 160ms ease,
+      border-color 160ms ease;
+  }
+
+  .btn-checkout.primary {
+    border: 1px solid #ed3157;
+
+    background: #ed3157;
+    color: #ffffff;
+
+    box-shadow: 0 8px 20px rgba(237, 49, 87, 0.19);
+  }
+
+  .btn-checkout.primary:hover {
+    transform: translateY(-1px);
+
+    background: #e42950;
+    border-color: #e42950;
+
+    box-shadow: 0 11px 24px rgba(237, 49, 87, 0.25);
+  }
+
+  .btn-checkout.secondary {
+    border: 1px solid #e9dfe1;
+
+    background: #faf6f7;
+    color: #49353a;
+  }
+
+  .btn-checkout.secondary:hover {
+    transform: translateY(-1px);
+
+    border-color: #dfd0d4;
+
+    background: #f5edef;
+  }
+
+  .btn-checkout:active {
+    transform: translateY(0);
+  }
+
+  /* ==============================
+     TRUST FOOTER
+  ============================== */
+
+  .trust-footer {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+
+    gap: 8px 18px;
+
+    max-width: 760px;
+
+    margin: 0 auto;
+    padding: 8px 0;
+  }
+
+  .trust-item {
+    display: flex;
+
+    align-items: center;
+
+    gap: 7px;
+
+    color: #897278;
+
+    font-size: 0.74rem;
+    font-weight: 650;
+  }
+
+  :global(.trust-icon) {
+    color: #e9365b;
+  }
+
+  .trust-dot {
+    width: 3px;
+    height: 3px;
+
+    border-radius: 999px;
+
+    background: #d9c9cd;
+  }
+
+  /* ==============================
+     TABLET
+  ============================== */
+
+  @media (max-width: 850px) {
+    .plan-card {
+      padding: 27px 24px;
+    }
+  }
+
+  /* ==============================
+     MOBILE
+  ============================== */
 
   @media (max-width: 768px) {
-    .packages-grid {
+    .checkout-section {
+      padding: 54px 0 64px;
+
+      background: radial-gradient(
+          circle at 50% 0%,
+          rgba(255, 232, 238, 0.7) 0%,
+          rgba(255, 250, 251, 0) 24%
+        ),
+        #fffafb;
+    }
+
+    .container {
+      padding: 0 16px;
+    }
+
+    .timer-card {
+      max-width: 100%;
+
+      margin-bottom: 42px;
+    }
+
+    .timer-badge {
+      margin-bottom: 12px;
+
+      font-size: 0.62rem;
+    }
+
+    .timer-title {
+      max-width: 360px;
+
+      font-size: 1.72rem;
+
+      line-height: 1.18;
+    }
+
+    .serif-italic {
+      display: block;
+
+      margin-left: 0;
+      margin-top: 2px;
+    }
+
+    .timer-subtitle {
+      max-width: 360px;
+
+      margin-bottom: 21px;
+
+      font-size: 0.82rem;
+    }
+
+    .timer-box {
+      width: 60px;
+      height: 57px;
+
+      border-radius: 14px;
+
+      font-size: 1.58rem;
+    }
+
+    .timer-dots {
+      height: 57px;
+    }
+
+    .pricing-grid {
       grid-template-columns: 1fr;
-      gap: 30px;
+
+      gap: 27px;
+
+      margin-bottom: 28px;
     }
 
-    .package-card {
-      padding: 70px 20px 30px;
+    .plan-card {
+      padding: 27px 22px 22px;
+
+      border-radius: 19px;
     }
 
-    .cards-stack {
-      height: 280px;
+    .plan-card:hover {
+      transform: none;
     }
 
-    .card-item {
-      width: 150px;
+    .plan-card.featured {
+      margin-top: 4px;
     }
 
-    .package-card.expanded .premium {
-      transform: translateX(calc(-50% - 60px)) rotate(-8deg) scale(1.05);
+    .cro-badge {
+      top: -11px;
+      left: 20px;
     }
 
-    .package-card.expanded .standard {
-      transform: translateX(calc(-50% + 60px)) rotate(6deg) scale(1.05);
+    .plan-name {
+      font-size: 1.12rem;
     }
 
-    .section-title {
-      font-size: 2.8rem;
+    .plan-desc {
+      max-width: none;
+    }
+
+    .price-main .amount {
+      font-size: 2.7rem;
+    }
+
+    .features-list {
+      margin-bottom: 23px;
+    }
+
+    .features-list li {
+      font-size: 0.8rem;
+    }
+
+    .trust-footer {
+      display: grid;
+
+      grid-template-columns: 1fr;
+
+      gap: 11px;
+
+      align-items: flex-start;
+
+      max-width: max-content;
+
+      padding-top: 3px;
+    }
+
+    .trust-dot {
+      display: none;
+    }
+  }
+
+  /* ==============================
+     TELAS MUITO PEQUENAS
+  ============================== */
+
+  @media (max-width: 380px) {
+    .container {
+      padding: 0 13px;
+    }
+
+    .plan-card {
+      padding: 25px 19px 20px;
+    }
+
+    .timer-title {
+      font-size: 1.55rem;
+    }
+
+    .timer-box {
+      width: 56px;
+      height: 54px;
+
+      font-size: 1.48rem;
+    }
+
+    .timer-dots {
+      height: 54px;
+    }
+
+    .price-main .amount {
+      font-size: 2.55rem;
     }
   }
 </style>
