@@ -151,7 +151,7 @@
     <span>
       <strong>Descuento exclusivo solo hoy</strong>
       <span class="offer-separator">—</span>
-      18 de agosto de 2026
+      {dayNumber} de {currentMonth}
       <span class="offer-separator">·</span>
       <strong>Sobre del Amor por $4.90 USD</strong>
     </span>
