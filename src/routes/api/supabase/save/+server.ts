@@ -28,15 +28,67 @@ function createSlug() {
 }
 
 export const POST: RequestHandler = async ({ request }) => {
-  const body = (await request.json().catch(() => null)) as EnvelopePayload | null;
+  console.log("===== SAVE ENVELOPE =====");
+  console.log("content-type:", request.headers.get("content-type"));
+  console.log("content-length:", request.headers.get("content-length"));
 
-  if (!body || typeof body !== 'object') {
-    return new Response(JSON.stringify({ error: 'Payload inválido.' }), {
-      status: 400,
-      headers: { 'content-type': 'application/json' }
-    });
+  let body: EnvelopePayload | null = null;
+
+  try {
+    const raw = await request.text();
+
+    console.log("raw body length:", raw.length);
+    console.log("raw body preview:", raw.slice(0, 300));
+
+    if (!raw) {
+      return new Response(
+        JSON.stringify({
+          error: "Body vazio.",
+        }),
+        {
+          status: 400,
+          headers: {
+            "content-type": "application/json",
+          },
+        },
+      );
+    }
+
+    body = JSON.parse(raw);
+  } catch (error) {
+    console.error("ERRO AO PARSEAR BODY:", error);
+
+    return new Response(
+      JSON.stringify({
+        error: "Payload inválido.",
+        detail:
+          error instanceof Error
+            ? error.message
+            : String(error),
+      }),
+      {
+        status: 400,
+        headers: {
+          "content-type": "application/json",
+        },
+      },
+    );
   }
 
+  if (!body || typeof body !== "object") {
+    return new Response(
+      JSON.stringify({
+        error: "Payload inválido.",
+      }),
+      {
+        status: 400,
+        headers: {
+          "content-type": "application/json",
+        },
+      },
+    );
+  }
+  
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
     return new Response(JSON.stringify({ error: 'Credenciais do Supabase não configuradas.' }), {
       status: 500,
