@@ -118,10 +118,6 @@
     />
   </noscript>
 
-  <script
-    src="https://checkout.hotmart.com/lib/hotmart-checkout-elements.js"
-  ></script>
-
   <script>
     (function () {
       var d_h = atob(
