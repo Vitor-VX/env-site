@@ -11,6 +11,7 @@
   } from "lucide-svelte";
 
   import { fade, fly } from "svelte/transition";
+  import RecentPurchaseNotification from "$lib/components/RecentPurchaseNotification.svelte";
 
   export let onStartCheckout: () => void;
 
@@ -152,6 +153,8 @@
 ========================================================= -->
 
 <section class="hero">
+  <RecentPurchaseNotification />
+
   <!-- ELEMENTOS DECORATIVOS -->
   <div class="hero-glow glow-one"></div>
   <div class="hero-glow glow-two"></div>
