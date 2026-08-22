@@ -122,9 +122,9 @@ export const POST: RequestHandler = async ({ request }) => {
       has_music: Boolean(body.has_music),
       music_name: body.music_name ?? null,
       music_url: body.music_url ?? null,
-      status: 'pending',
-      payment_status: 'pending',
-      payment_provider: 'hotmart',
+      status: 'paid',
+      payment_status: 'paid',
+      payment_provider: 'ad_unlock',
       public_slug: createSlug()
     };
 

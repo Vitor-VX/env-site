@@ -3,9 +3,8 @@
   export let currentStep: number;
   
   const steps = [
-    'Pedido',
-    'Datos',
-    'Pago'
+    'Crear',
+    'Desbloquear'
   ];
 </script>
 

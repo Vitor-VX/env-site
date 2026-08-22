@@ -235,7 +235,7 @@
         <h2>Aquí aparecerán tus sobres</h2>
 
         <p>
-          Cuando tengas una compra aprobada, podrás encontrar y compartir tus
+          Cuando termines los desbloqueos, podrás encontrar y compartir tus
           Sobres del Amor desde aquí.
         </p>
 

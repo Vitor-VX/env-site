@@ -7,10 +7,9 @@
 
 <div class="step-order">
   <div class="step-header">
-    <h2>Elige la dosis de amor ideal</h2>
+    <h2>Crea tu Sobre del Amor gratis</h2>
     <p>
-      Cada sobre es único y puede personalizarse especialmente para la historia
-      de ustedes.
+      Completa cuatro desbloqueos breves para crear y compartir tu sorpresa.
     </p>
   </div>
 
@@ -25,16 +24,8 @@
         <p class="product-description">{product.description}</p>
 
         <div class="pricing">
-          {#if product.oldPrice}
-            <span class="price-old"
-              >Antes USD {product.oldPrice.toFixed(2).replace(".", ",")}</span
-            >
-          {/if}
           <div class="price-wrapper">
-            <span class="currency">USD</span>
-            <span class="price"
-              >{product.price.toFixed(2).replace(".", ",")}</span
-            >
+            <span class="price">GRATIS</span>
           </div>
         </div>
 
@@ -45,7 +36,7 @@
             onNext();
           }}
         >
-          Seleccionar esta opción.
+          Crear mi sobre
         </button>
       </div>
     {/each}

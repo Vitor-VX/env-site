@@ -135,20 +135,10 @@ export const resetCheckout = () => {
 export const products: Product[] = [
   {
     id: "1",
-    hotmartCheckoutUrl: "https://pay.hotmart.com/D107226088Q",
-    name: "Sobre del Amor — 2 Años",
-    description: "1 sobre digital con acceso durante 2 años.",
-    price: 4.90,
-    oldPrice: 9.90,
-    quantity: 1
-  },
-  {
-    id: "2",
-    hotmartCheckoutUrl: "https://pay.hotmart.com/F107226213P",
-    name: "Sobre del Amor — Acceso Vitalicio",
-    description: "1 sobre digital con acceso para siempre.",
-    price: 7.90,
-    oldPrice: 14.90,
+    hotmartCheckoutUrl: "",
+    name: "Sobre del Amor",
+    description: "Una experiencia digital personalizada, totalmente gratuita.",
+    price: 0,
     quantity: 1
   }
 ];

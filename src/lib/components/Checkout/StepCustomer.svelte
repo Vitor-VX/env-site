@@ -15,6 +15,7 @@
     Lock,
     ChevronRight,
     MessageCircleHeart,
+    PlayCircle,
   } from "lucide-svelte";
 
   import {
@@ -41,6 +42,11 @@
     whatsapp: "",
     email: "",
   };
+
+  let unlockStage = 0;
+  let unlockBusy = false;
+  let unlockError = "";
+  let videoFinished = false;
 
   /* ===============================
      YOUTUBE
@@ -168,7 +174,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
   function removePhoto(index: number) {
     const currentPhotos = [...(people[0]?.photos || [null, null, null])];
 
-    currentPhotos[index] = null;
+    currentPhotos[index] = "";
 
     handleDataUpdate("photos", currentPhotos);
   }
@@ -267,7 +273,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
       selectedProductId: selectedProduct?.id ?? null,
 
       selectedProductHotmartCheckoutId:
-        selectedProduct?.hotmartCheckoutId ?? null,
+        selectedProduct?.hotmartCheckoutUrl ?? null,
 
       person: people[0] ?? null,
 
@@ -383,6 +389,17 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
   =============================== */
 
   async function handleCheckoutClick() {
+    if (unlockStage < 4) {
+      if (!videoFinished) {
+        unlockError = "Termina el video para desbloquear esta etapa.";
+        return;
+      }
+
+      unlockStage += 1;
+      videoFinished = false;
+      return;
+    }
+
     await handleSubmit();
   }
 
@@ -390,9 +407,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     const p = people[0];
 
     if (!customerData.email.trim()) {
-      alert(
-        "Ingresa el correo que utilizarás para acceder a tus sobres después de la compra.",
-      );
+      alert("Ingresa el correo que utilizarás para acceder a tu sobre.");
 
       return;
     }
@@ -478,13 +493,13 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
       saveDraftToLocalStorage();
 
-      const checkoutUrl = selectedProduct?.hotmartCheckoutUrl;
-
-      if (!checkoutUrl) {
-        throw new Error("No se encontró el checkout para este producto.");
-      }
-
-      window.open(checkoutUrl, "_blank");
+      localStorage.setItem(
+        "envelope-customer-email",
+        customerData.email.trim().toLowerCase(),
+      );
+      localStorage.removeItem(DRAFT_STORAGE_KEY);
+      alert("Tu sobre está listo. Guarda el enlace que aparecerá en tu cuenta.");
+      onNext();
     } catch (error) {
       console.error(error);
 
@@ -545,7 +560,8 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
              FOTOS
         ========================== -->
 
-        <div class="glass-card person-form">
+          <fieldset class="unlock-fieldset" disabled={unlockStage < 1}>
+          <div class="glass-card person-form">
           <h3 class="romantic-title">
             <ImageIcon size={22} />
 
@@ -611,11 +627,13 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
             </div>
           </div>
         </div>
+        </fieldset>
 
         <!-- =========================
              MENSAJE
         ========================== -->
 
+        <fieldset class="unlock-fieldset" disabled={unlockStage < 2}>
         <div class="glass-card person-form">
           <div class="message-section-header">
             <div>
@@ -722,11 +740,13 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
             />
           </div>
         </div>
+        </fieldset>
 
         <!-- =========================
              TOQUES MÁGICOS
         ========================== -->
 
+        <fieldset class="unlock-fieldset" disabled={unlockStage < 2}>
         <div class="glass-card person-form">
           <h3 class="romantic-title">
             <Sparkles size={22} />
@@ -741,6 +761,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
               <input
                 type="checkbox"
                 checked={people[0]?.showTimer || false}
+                disabled={unlockStage < 3}
                 on:change={(e) =>
                   handleDataUpdate("showTimer", e.currentTarget.checked)}
               />
@@ -769,6 +790,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                 <input
                   type="date"
                   value={people[0]?.startDate || ""}
+                  disabled={unlockStage < 3}
                   on:change={(e) =>
                     handleDataUpdate("startDate", e.currentTarget.value)}
                 />
@@ -930,6 +952,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
             {/if}
           </div>
         </div>
+        </fieldset>
 
         <!-- =========================
              EMAIL
@@ -965,22 +988,48 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
           </div>
         </div>
 
+        <div class="unlock-panel">
+          <div class="unlock-icon"><PlayCircle size={24} /></div>
+          <div>
+            <span class="unlock-kicker">Desbloqueo {Math.min(unlockStage + 1, 4)} de 4</span>
+            <h3>
+              {#if unlockStage === 0}Mira el primer anuncio para añadir tus fotos{:else if unlockStage === 1}Mira el segundo anuncio para escribir tu carta{:else if unlockStage === 2}Mira el tercer anuncio para activar el contador{:else if unlockStage === 3}Mira el último anuncio para generar tu enlace{:else}Todo listo para crear tu sobre{/if}
+            </h3>
+            <p>El anuncio mantiene este servicio gratuito. No se realizará ningún cobro.</p>
+            {#if unlockStage < 4}
+              <video
+                class="unlock-video"
+                controls
+                playsinline
+                preload="metadata"
+                on:ended={() => (videoFinished = true)}
+              >
+                <source src={`/unlock-${unlockStage + 1}.mp4`} type="video/mp4" />
+                <track kind="captions" srclang="es" label="Español" />
+                Tu navegador no puede reproducir este video.
+              </video>
+            {/if}
+            {#if unlockError}<span class="unlock-error">{unlockError}</span>{/if}
+          </div>
+        </div>
+
         <!-- CTA -->
 
         <button
           type="button"
           class="btn-purchase-love"
           on:click={handleCheckoutClick}
+          disabled={unlockBusy || (unlockStage < 4 && !videoFinished)}
         >
           <Heart size={20} fill="white" />
 
-          Continuar con mi Sobre del Amor
+          {#if unlockBusy}Preparando anuncio...{:else if unlockStage < 4}Desbloquear etapa{:else}Generar mi enlace gratis{/if}
 
           <ChevronRight size={20} />
         </button>
 
         <p class="purchase-help">
-          Podrás revisar tu pedido antes de finalizar el pago.
+          Desbloqueos completados: {unlockStage} / 4
         </p>
       </div>
 
@@ -1055,6 +1104,74 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 </div>
 
 <style>
+  .unlock-fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .unlock-fieldset:disabled {
+    opacity: 0.48;
+    pointer-events: none;
+  }
+
+  .unlock-panel {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 24px 0 14px;
+    padding: 18px;
+    border: 1px solid #f0c8d2;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fff7f8, #fff);
+  }
+
+  .unlock-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    border-radius: 50%;
+    color: #fff;
+    background: #c9184a;
+  }
+
+  .unlock-kicker {
+    color: #c9184a;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .unlock-panel h3 {
+    margin: 3px 0 4px;
+    color: #4a0e0e;
+    font-size: 1rem;
+  }
+
+  .unlock-panel p {
+    margin: 0;
+    font-size: 0.82rem;
+  }
+
+  .unlock-video {
+    display: block;
+    width: min(100%, 360px);
+    margin-top: 12px;
+    border-radius: 10px;
+    background: #2b1219;
+  }
+
+  .unlock-error {
+    display: block;
+    margin-top: 8px;
+    color: #b42318;
+    font-size: 0.75rem;
+  }
+
   @import url("https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap");
 
   :global(*) {

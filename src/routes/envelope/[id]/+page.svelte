@@ -18,6 +18,8 @@
 
     import { page } from "$app/stores";
     import { get } from "svelte/store";
+    import { env } from "$env/dynamic/public";
+    import MonetagBanner from "$lib/components/MonetagBanner.svelte";
 
     type EnvelopeData = {
         title: string;
@@ -64,6 +66,8 @@
     let timeCounter = "";
 
     let particles: Particle[] = [];
+    let contributionUrl = env.PUBLIC_CONTRIBUTION_URL || "";
+    let showContribution = true;
 
     $: validPhotos =
         formData?.photos?.filter((photo: string) => Boolean(photo)) ?? [];
@@ -432,6 +436,10 @@
         isOpen = false;
         isOpening = false;
     }
+
+    function dismissContribution() {
+        showContribution = false;
+    }
 </script>
 
 <svelte:head>
@@ -612,6 +620,27 @@
     </div>
 
     <main class="letter-viewer">
+        {#if showContribution}
+            <aside class="contribution-panel" aria-label="Contribución voluntaria">
+                <button type="button" class="contribution-close" on:click={dismissContribution} aria-label="Cerrar">×</button>
+                <span class="contribution-kicker">Tu acceso ya está liberado</span>
+                <h2>Ayúdanos a llevar el amor más lejos</h2>
+                <p>
+                    Este sobre es gratuito. Si te gustó la experiencia, una contribución voluntaria de US$ 3,90 ayuda a mantener el proyecto.
+                </p>
+                <video class="contribution-video" controls playsinline preload="metadata">
+                    <source src="/contribution-video.mp4" type="video/mp4" />
+                    <track kind="captions" srclang="es" label="Español" />
+                    Tu navegador no puede reproducir este video.
+                </video>
+                {#if contributionUrl}
+                    <a class="contribution-button" href={contributionUrl} target="_blank" rel="noreferrer">Contribuir US$ 3,90</a>
+                {:else}
+                    <span class="contribution-placeholder">Configura PUBLIC_CONTRIBUTION_URL para activar el botón.</span>
+                {/if}
+            </aside>
+        {/if}
+        <MonetagBanner className="envelope-ad" />
         {#if !isOpen}
             <!-- =========================
            TELA INICIAL
@@ -2885,6 +2914,76 @@
 
     .memory-footer strong {
         color: #b53559;
+    }
+
+    .contribution-panel {
+        position: relative;
+        width: min(100%, 620px);
+        margin: 0 auto 18px;
+        padding: 22px 48px 22px 22px;
+        border: 1px solid #efcbd5;
+        border-radius: 18px;
+        color: #51202c;
+        background: rgba(255, 250, 251, 0.94);
+        box-shadow: 0 12px 30px rgba(120, 38, 61, 0.1);
+        text-align: left;
+        z-index: 3;
+    }
+
+    .contribution-kicker {
+        color: #b53559;
+        font-size: 0.68rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+
+    .contribution-panel h2 {
+        margin: 5px 0 7px;
+        color: #51202c;
+        font-size: 1.25rem;
+    }
+
+    .contribution-panel p {
+        margin: 0 0 14px;
+        color: #77575f;
+        font-size: 0.82rem;
+        line-height: 1.55;
+    }
+
+    .contribution-button {
+        display: inline-flex;
+        padding: 10px 15px;
+        border-radius: 999px;
+        color: #fff;
+        background: #c9184a;
+        font-size: 0.78rem;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .contribution-video {
+        display: block;
+        width: min(100%, 360px);
+        margin-bottom: 14px;
+        border-radius: 10px;
+        background: #2b1219;
+    }
+
+    .contribution-placeholder {
+        color: #a47c85;
+        font-size: 0.7rem;
+    }
+
+    .contribution-close {
+        position: absolute;
+        top: 10px;
+        right: 12px;
+        border: 0;
+        color: #9b6974;
+        background: transparent;
+        font-size: 1.35rem;
+        cursor: pointer;
     }
 
     .btn-close {

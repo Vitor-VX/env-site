@@ -9,7 +9,6 @@
   import StepOrder from "$lib/components/Checkout/StepOrder.svelte";
   import StepExtras from "$lib/components/Checkout/StepExtras.svelte";
   import StepCustomer from "$lib/components/Checkout/StepCustomer.svelte";
-  import StepPayment from "$lib/components/Checkout/StepPayment.svelte";
   import {
     checkoutStore,
     products,
@@ -19,8 +18,10 @@
   } from "$lib/stores/checkoutStore";
   import { track } from "$lib/track/meta";
   import SocialProof from "$lib/components/SocialProof.svelte";
+  import MonetagBanner from "$lib/components/MonetagBanner.svelte";
 
   import { Clock3, BadgePercent, ShieldCheck } from "lucide-svelte";
+  import { goto } from "$app/navigation";
 
   let showCheckout = false;
   let viewContentTracked = false;
@@ -32,8 +33,6 @@
   });
 
   const dayNumber = today.getDate();
-
-  const offerText = `Oferta especial del ${dayNumber} de ${currentMonth}`;
 
   $: ({ currentStep } = $checkoutStore);
 
@@ -65,11 +64,9 @@
   function completeCheckout() {
     showCheckout = false;
     resetCheckout();
+    goto("/cliente");
   }
 
-  $: if (currentStep === 2) {
-    track("add_to_cart", { value: 4.9 });
-  }
 </script>
 
 <svelte:head>
@@ -167,6 +164,7 @@
 
 {#if !showCheckout}
   <Hero onStartCheckout={startCheckout} />
+  <MonetagBanner className="home-ad" />
   <SocialProof />
   <Benefits />
   <Templates onStartCheckout={startCheckout} />
@@ -178,7 +176,7 @@
         <a href="/" class="back-link" on:click={() => (showCheckout = false)}>
           ← Volver a la página principal
         </a>
-        <h1>Finalizar compra</h1>
+        <h1>Crear tu sobre gratis</h1>
       </div>
     </div>
 
@@ -190,8 +188,6 @@
           <StepOrder onNext={nextStep} />
         {:else if currentStep === 1}
           <StepCustomer onNext={nextStep} />
-        {:else if currentStep === 2}
-          <StepPayment onComplete={completeCheckout} />
         {/if}
       </div>
     </div>

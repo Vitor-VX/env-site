@@ -24,11 +24,11 @@ export const POST: RequestHandler = async ({ request }) => {
       .from('envelope_submissions')
       .select('id, public_slug, title, photos, plan, payment_status, created_at')
       .eq('customer_email', email)
-      .eq('payment_status', 'paid')
+      .in('payment_status', ['paid', 'free'])
       .order('created_at', { ascending: false });
 
     if (error) return json({ error: error.message }, 500);
-    if (!data?.length) return json({ error: 'Nenhum envelope pago encontrado para este email.' }, 404);
+    if (!data?.length) return json({ error: 'Nenhum envelope encontrado para este email.' }, 404);
     return json({ envelopes: data ?? [] });
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : 'Erro ao carregar envelopes.' }, 500);
