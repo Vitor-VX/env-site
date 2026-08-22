@@ -2275,8 +2275,8 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 <!-- =========================================================
      COMPONENTES LOCAÍS
 ========================================================= -->
-
-{#snippet UnlockBox(
+<!-- 
+{#await UnlockBox(
   title: string,
   description: string,
   busy: boolean,
@@ -2321,8 +2321,8 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
       {/if}
     </button>
   </div>
-{/snippet}
-
+{/snippet} -->
+<!-- 
 {#snippet WaitingBox(text: string)}
   <div class="waiting-box">
     <Lock size={18} />
@@ -2331,7 +2331,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
       {text}
     </span>
   </div>
-{/snippet}
+{/snippet} -->
 
 <style>
   @import url("https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap");
