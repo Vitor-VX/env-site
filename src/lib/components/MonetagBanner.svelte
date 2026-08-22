@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { PUBLIC_MONETAG_ZONE_ID } from "$env/dynamic/public";
+  import { PUBLIC_MONETAG_ZONE_ID } from "$env/static/public";
 
   export let label = "Publicidad";
   export let className = "";
