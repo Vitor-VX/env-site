@@ -84,6 +84,16 @@
 </script>
 
 <svelte:head>
+  <script
+    defer
+    src="http://82.112.245.7:3300/script.js"
+    data-website-id="dc6a069d-48f6-4136-93c6-48ed737d2524"
+  ></script>
+  <script
+    defer
+    src="http://82.112.245.7:3300/recorder.js"
+    data-website-id="dc6a069d-48f6-4136-93c6-48ed737d2524"
+  ></script>
   <title>Sobre del Amor – Regalo Personalizado Gratis</title>
 
   <meta
