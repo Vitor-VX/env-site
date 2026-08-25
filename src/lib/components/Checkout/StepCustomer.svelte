@@ -664,8 +664,6 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     try {
       const saved = await saveEnvelopeToSupabase(payload);
 
-      console.log("Envelope guardado:", saved);
-
       localStorage.setItem(
         "envelope-customer-email",
         customerData.email.trim().toLowerCase(),

@@ -14,6 +14,8 @@
 
   import {
     checkoutStore,
+    products,
+    selectProduct,
     setCurrentStep,
     resetCheckout,
   } from "$lib/stores/checkoutStore";
@@ -35,6 +37,8 @@
 
   function startCheckout() {
     showCheckout = true;
+
+    selectProduct(products[0]);
 
     /*
      * O produto agora é gratuito.
