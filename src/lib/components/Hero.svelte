@@ -4,7 +4,6 @@
     HandHeart,
     Heart,
     Sparkles,
-    Volume2,
     ShieldCheck,
     X,
   } from "lucide-svelte";
@@ -12,29 +11,6 @@
   import { fade, fly } from "svelte/transition";
 
   export let onStartCheckout: () => void;
-
-  /*
-   * =========================================================
-   * VSL
-   * =========================================================
-   *
-   * Coloque seu vídeo em:
-   *
-   * static/videos/sobre-del-amor-vsl.mp4
-   *
-   * No SvelteKit, tudo dentro da pasta `static`
-   * pode ser chamado diretamente pela URL.
-   */
-  const vslVideo =
-    "https://fl.botsync.online/envelope-es/a73e114c7993e24ec9e59a82f607ae94_1.mp4";
-
-  /*
-   * Você pode usar uma thumbnail personalizada.
-   *
-   * Exemplo:
-   * static/images/vsl-cover.webp
-   */
-  const vslPoster = "https://fl.botsync.online/envelope-es/img_preview.png";
 
   /*
    * =========================================================
@@ -186,53 +162,6 @@
       </p>
 
       <!-- ===================================================
-           VSL
-      ==================================================== -->
-
-      <div class="vsl-area">
-        <div class="vsl-label">
-          <span class="label-dot"></span>
-
-          Mira cómo funciona en menos de 2 minutos
-        </div>
-
-        <div class="video-shell">
-          <div class="video-topbar">
-            <div class="video-dots">
-              <span></span>
-              <span></span>
-              <span></span>
-            </div>
-
-            <div class="video-top-title">Sobre del Amor</div>
-
-            <div class="video-top-spacer"></div>
-          </div>
-
-          <div class="video-wrapper">
-            <video
-              class="vsl-video"
-              controls
-              playsinline
-              preload="metadata"
-              poster={vslPoster}
-            >
-              <source src={vslVideo} type="video/mp4" />
-
-              Tu navegador no puede reproducir este video.
-            </video>
-          </div>
-        </div>
-
-        <!-- MICRO COPY -->
-        <div class="video-helper">
-          <Volume2 size={14} strokeWidth={2.2} />
-
-          <span> Activa el sonido y descubre cómo crear tu sorpresa </span>
-        </div>
-      </div>
-
-      <!-- ===================================================
            CTA
       ==================================================== -->
 
@@ -253,7 +182,7 @@
         <div class="example-divider">
           <span></span>
 
-          <p>¿Quieres verlo antes de crear el tuyo?</p>
+          <p>¿Quieres ver cómo queda?</p>
 
           <span></span>
         </div>
@@ -273,7 +202,7 @@
           <div class="example-copy">
             <strong> Ver un ejemplo real </strong>
 
-            <span> Ábrelo, explóralo y descubre cómo se sentirá </span>
+            <span> Visualiza un Sobre del Amor antes de crear el tuyo </span>
           </div>
 
           <span class="example-arrow"> → </span>
@@ -442,7 +371,7 @@
   .hero-subtitle {
     max-width: 650px;
 
-    margin: 0 auto 36px;
+    margin: 0 auto 26px;
 
     color: #745b61;
 
@@ -456,171 +385,6 @@
     color: #ca2d4f;
 
     font-weight: 750;
-  }
-
-  /* =========================================================
-     VSL AREA
-  ========================================================= */
-
-  .vsl-area {
-    width: 100%;
-    max-width: 760px;
-
-    margin: 0 auto 34px;
-  }
-
-  .vsl-label {
-    display: flex;
-
-    align-items: center;
-    justify-content: center;
-
-    gap: 8px;
-
-    margin-bottom: 12px;
-
-    color: #7a5d64;
-
-    font-size: 0.77rem;
-    font-weight: 650;
-  }
-
-  .label-dot {
-    width: 7px;
-    height: 7px;
-
-    border-radius: 50%;
-
-    background: #e9355a;
-
-    box-shadow: 0 0 0 5px rgba(233, 53, 90, 0.1);
-  }
-
-  /* =========================================================
-     VIDEO SHELL
-  ========================================================= */
-
-  .video-shell {
-    width: 100%;
-
-    overflow: hidden;
-
-    border: 1px solid #eadde0;
-    border-radius: 22px;
-
-    background: #ffffff;
-
-    box-shadow:
-      0 3px 6px rgba(51, 20, 29, 0.025),
-      0 20px 50px rgba(51, 20, 29, 0.1);
-  }
-
-  /* BARRINHA TIPO JANELA */
-  .video-topbar {
-    display: grid;
-
-    grid-template-columns:
-      1fr
-      auto
-      1fr;
-
-    align-items: center;
-
-    min-height: 41px;
-
-    padding: 0 14px;
-
-    border-bottom: 1px solid #eee5e7;
-
-    background: #fff;
-  }
-
-  .video-dots {
-    display: flex;
-
-    align-items: center;
-
-    gap: 5px;
-  }
-
-  .video-dots span {
-    width: 7px;
-    height: 7px;
-
-    border-radius: 50%;
-
-    background: #ded1d4;
-  }
-
-  .video-dots span:first-child {
-    background: #f6b9c5;
-  }
-
-  .video-top-title {
-    color: #8f777d;
-
-    font-size: 0.67rem;
-    font-weight: 650;
-
-    letter-spacing: 0.02em;
-  }
-
-  .video-top-spacer {
-    width: 100%;
-  }
-
-  /* =========================================================
-     VIDEO
-  ========================================================= */
-
-  .video-wrapper {
-    position: relative;
-
-    width: 100%;
-
-    overflow: hidden;
-
-    background: #160b0e;
-
-    /*
-     * Se sua gravação for horizontal,
-     * mantenha 16/9.
-     *
-     * Se gravou vertical para celular:
-     * troque por 9/16 e limite o max-width.
-     */
-    aspect-ratio: 16 / 9;
-  }
-
-  .vsl-video {
-    display: block;
-
-    width: 100%;
-    height: 100%;
-
-    background: #160b0e;
-
-    object-fit: contain;
-  }
-
-  .video-helper {
-    display: flex;
-
-    align-items: center;
-    justify-content: center;
-
-    gap: 6px;
-
-    margin-top: 12px;
-
-    color: #9a8086;
-
-    font-size: 0.72rem;
-    font-weight: 550;
-  }
-
-  .video-helper :global(svg) {
-    color: #d93558;
   }
 
   /* =========================================================
@@ -1132,51 +896,14 @@
     .hero-subtitle {
       max-width: 390px;
 
-      margin-bottom: 29px;
+      margin-bottom: 24px;
 
       font-size: 0.86rem;
 
       line-height: 1.65;
     }
 
-    /* VSL */
-
-    .vsl-area {
-      margin-bottom: 29px;
-    }
-
-    .vsl-label {
-      margin-bottom: 10px;
-
-      font-size: 0.68rem;
-    }
-
-    .video-shell {
-      border-radius: 16px;
-
-      box-shadow: 0 12px 32px rgba(51, 20, 29, 0.1);
-    }
-
-    .video-topbar {
-      min-height: 35px;
-
-      padding: 0 11px;
-    }
-
-    .video-top-title {
-      font-size: 0.59rem;
-    }
-
-    .video-dots span {
-      width: 6px;
-      height: 6px;
-    }
-
-    .video-helper {
-      margin-top: 9px;
-
-      font-size: 0.64rem;
-    }
+    /* CTA */
 
     /* CTA */
 
