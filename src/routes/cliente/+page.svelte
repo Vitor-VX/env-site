@@ -46,7 +46,7 @@
    */
   const causeName = "Causa solidaria verificada";
   const causeDescription =
-    "Estamos destinando parte del apoyo recibido a una iniciativa solidaria real. Consulta los detalles antes de contribuir.";
+    "Estamos destinando parte do apoio recebido a uma iniciativa solidária real. Consulte os detalhes antes de contribuir.";
   const causeDetailsUrl = "/causa";
 
   let envelopes: Envelope[] = [];
@@ -113,7 +113,7 @@
 
       if (!response.ok) {
         errorMessage =
-          result.error ?? "No pudimos cargar tus sobres en este momento.";
+          result.error ?? "Não foi possível carregar seus envelopes neste momento.";
         return;
       }
 
@@ -121,7 +121,7 @@
     } catch (error) {
       console.error(error);
       errorMessage =
-        "Ocurrió un problema al cargar tus sobres. Inténtalo nuevamente.";
+        "Ocorreu um problema ao carregar seus envelopes. Tente novamente.";
     } finally {
       isLoading = false;
     }
@@ -148,7 +148,7 @@
   function formatDate(date: string) {
     if (!date) return "";
 
-    return new Intl.DateTimeFormat("es-419", {
+    return new Intl.DateTimeFormat("pt-BR", {
       day: "2-digit",
       month: "short",
       year: "numeric",
@@ -217,7 +217,7 @@
       !contributionUrl ||
       contributionUrl === "COLE_AQUI_SEU_LINK_DE_CONTRIBUICAO"
     ) {
-      alert("Configura primero el enlace de contribución.");
+      alert("Configure primeiro o link de contribuição.");
       return;
     }
 
@@ -233,11 +233,11 @@
 </script>
 
 <svelte:head>
-  <title>Mis sobres | Sobre del Amor</title>
+  <title>Meus envelopes | Envelope do Amor</title>
 
   <meta
     name="description"
-    content="Accede, administra y comparte tus Sobres del Amor."
+    content="Acesse, administre e compartilhe seus Envelopes do Amor."
   />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -269,8 +269,8 @@
           </div>
 
           <div>
-            <strong>Sobre del Amor</strong>
-            <span>Un mensaje rápido antes de continuar</span>
+            <strong>Envelope do Amor</strong>
+            <span>Uma mensagem rápida antes de continuar</span>
           </div>
         </div>
 
@@ -280,7 +280,7 @@
             <span>Listo</span>
           {:else}
             <LockKeyhole size={15} strokeWidth={2} />
-            <span>Escucha el audio</span>
+            <span>Ouça o áudio</span>
           {/if}
         </div>
       </div>
@@ -289,19 +289,18 @@
         <div class="audio-copy">
           <span class="support-eyebrow">
             <Sparkles size={13} strokeWidth={2.2} />
-            TU REGALO YA ESTÁ LISTO
+            SEU PRESENTE JÁ ESTÁ PRONTO
           </span>
 
           <h1 id="support-title">
-            Te entregamos tu Sobre primero.
-            <span>Ahora queremos contarte algo en 38 segundos.</span>
+            Entregamos seu Envelope primeiro.
+            <span>Agora queremos contar algo em 38 segundos.</span>
           </h1>
 
           <p class="support-intro">
-            Tu Sobre del Amor ya está listo y es completamente tuyo. Antes de
-            continuar, queremos contarte brevemente por qué nació este proyecto
-            y por qué es tan importante para nosotros poder seguir llevándolo a
-            más personas.
+            Seu Envelope do Amor já está pronto e é completamente seu. Antes de
+            continuar, queremos contar brevemente por que este projeto nasceu
+            e por que é tão importante para nós continuar levando-o a mais pessoas.
           </p>
 
           <!-- <div class="cause-card">
@@ -334,10 +333,10 @@
             </div>
 
             <div class="audio-card-copy">
-              <span>MENSAJE DE 38 SEGUNDOS</span>
-              <strong>Tenemos algo importante que contarte</strong>
+              <span>MENSAGEM DE 38 SEGUNDOS</span>
+              <strong>Temos algo importante para contar</strong>
               <small>
-                Es un mensaje breve. Cuando termine, podrás continuar
+                É uma mensagem breve. Quando terminar, você poderá continuar
                 normalmente.
               </small>
             </div>
@@ -350,20 +349,20 @@
               on:ended={handleAudioEnded}
             >
               <source src={supportAudioUrl} type="audio/mpeg" />
-              Tu navegador no puede reproducir este audio.
+              Seu navegador não consegue reproduzir este áudio.
             </audio>
 
             <div class="audio-progress-area">
               <div class="video-progress-copy">
                 <span>
                   {#if introAudioEnded}
-                    Audio completado
+                    Áudio concluído
                   {:else if introAudioStarted}
                     {introAudioRemaining > 0
-                      ? `Escuchando · ${introAudioRemaining}s restantes`
-                      : "Escuchando..."}
+                      ? `Ouvindo · ${introAudioRemaining}s restantes`
+                      : "Ouvindo..."}
                   {:else}
-                    Reproduce el audio
+                    Reproduza o áudio
                   {/if}
                 </span>
 
@@ -393,19 +392,19 @@
                 <div class="offer-topline">
                   <span class="offer-kicker">
                     <HandHeart size={14} strokeWidth={2.2} />
-                    SI PUEDES AYUDARNOS
+                    SE PUDER, AJUDE-NOS
                   </span>
 
-                  <span class="offer-badge">APORTE VOLUNTARIO</span>
+                  <span class="offer-badge">APOIO VOLUNTÁRIO</span>
                 </div>
 
                 <div class="offer-main">
                   <div class="offer-copy">
-                    <strong>Ayúdanos a mantener este proyecto vivo</strong>
+                    <strong>Ajude-nos a manter este projeto vivo</strong>
 
                     <p>
-                      Tu Sobre ya fue entregado. Si este proyecto te gustó,
-                      puedes apoyarnos con una contribución simbólica.
+                      Seu Envelope já foi entregue. Se você gostou deste projeto,
+                      pode apoiá-lo com uma contribuição simbólica.
                     </p>
                   </div>
 
@@ -429,8 +428,8 @@
                   <BadgeDollarSign size={18} strokeWidth={2.1} />
 
                   <span>
-                    <strong>Quiero apoyar con US$ {contributionValue}</strong>
-                    <small>Contribución voluntaria · Pago único</small>
+                    <strong>Quero apoiar com US$ {contributionValue}</strong>
+                    <small>Contribuição voluntária · Pagamento único</small>
                   </span>
 
                   <ExternalLink size={15} strokeWidth={2} />
@@ -438,7 +437,7 @@
 
                 <p class="offer-reassurance">
                   <ShieldCheck size={13} strokeWidth={2} />
-                  Tu acceso no depende de esta contribución.
+                  Seu acesso não depende desta contribuição.
                 </p>
               </div>
             {:else}
@@ -446,8 +445,8 @@
                 <Sparkles size={15} strokeWidth={2} />
 
                 <span>
-                  Solo escucha este breve mensaje hasta el final. En unos
-                  segundos podrás continuar con tu Sobre.
+                  Ouça esta breve mensagem até o final. Em alguns segundos você
+                  poderá continuar com seu Envelope.
                 </span>
               </div>
             {/if}
@@ -461,16 +460,16 @@
             >
               {#if introAudioEnded}
                 <CheckCircle2 size={18} strokeWidth={2.2} />
-                Continuar a mis sobres
+                Continuar para meus envelopes
               {:else}
                 <LockKeyhole size={18} strokeWidth={2} />
-                Escucha el audio para continuar
+                Ouça o áudio para continuar
               {/if}
             </button>
 
             <p class="continue-note">
-              La contribución es opcional. Tu Sobre ya fue creado y seguirá
-              disponible aunque no contribuyas.
+              A contribuição é opcional. Seu Envelope já foi criado e continuará
+              disponível mesmo que você não contribua.
             </p>
           </div>
         </div>
@@ -490,13 +489,13 @@
           <Heart size={19} strokeWidth={1.8} fill="currentColor" />
         </div>
 
-        <span>Sobre del Amor</span>
+        <span>Envelope do Amor</span>
       </a>
 
       <button class="logout" type="button" on:click={logout}>
         <LogOut size={16} strokeWidth={1.9} />
 
-        <span>Salir</span>
+        <span>Sair</span>
       </button>
     </div>
   </header>
@@ -506,15 +505,15 @@
       <div class="heading-content">
         <span class="eyebrow">
           <Sparkles size={13} strokeWidth={2} />
-          Mi espacio
+          Meu espaço
         </span>
 
         <h1>
-          Mis <span>sobres</span>
+          Meus <span>envelopes</span>
         </h1>
 
         <p class="heading-description">
-          Aquí encontrarás todos los recuerdos que has creado con Sobre del
+          Aqui você encontrará todas as lembranças que criou com o Envelope do
           Amor.
         </p>
 
@@ -538,8 +537,8 @@
         </div>
 
         <div>
-          <strong>Cargando tus sobres</strong>
-          <p>Estamos buscando todos tus recuerdos...</p>
+          <strong>Carregando seus envelopes</strong>
+          <p>Estamos buscando todas as suas lembranças...</p>
         </div>
       </div>
     {:else if errorMessage}
@@ -549,7 +548,7 @@
         </div>
 
         <div>
-          <strong>No pudimos cargar tus sobres</strong>
+          <strong>Não foi possível carregar seus envelopes</strong>
           <p>{errorMessage}</p>
         </div>
       </div>
@@ -559,17 +558,17 @@
           <Heart size={30} strokeWidth={1.6} fill="currentColor" />
         </div>
 
-        <span class="empty-eyebrow"> Todavía está vacío </span>
+        <span class="empty-eyebrow"> Ainda está vazio </span>
 
-        <h2>Aquí aparecerán tus sobres</h2>
+        <h2>Seus envelopes aparecerão aqui</h2>
 
         <p>
-          Cuando termines de crear tu regalo, podrás encontrar y compartir tus
-          Sobres del Amor desde aquí.
+          Quando terminar de criar seu presente, você poderá encontrar e
+          compartilhar seus Envelopes do Amor aqui.
         </p>
 
         <a href="/" class="empty-action">
-          Crear un Sobre del Amor
+          Criar um Envelope do Amor
           <ExternalLink size={16} />
         </a>
       </div>
@@ -598,19 +597,19 @@
               {#if isPending(envelope)}
                 <div class="status-badge pending">
                   <Clock3 size={13} strokeWidth={2} />
-                  En preparación
+                  Em preparação
                 </div>
               {:else}
                 <div class="status-badge ready">
                   <CheckCircle2 size={13} strokeWidth={2.2} />
-                  Disponible
+                  Disponível
                 </div>
               {/if}
             </div>
 
             <div class="card-body">
               <div class="card-meta">
-                <span>{envelope.plan ?? "Sobre del Amor"}</span>
+                <span>{envelope.plan ?? "Envelope do Amor"}</span>
 
                 {#if envelope.created_at}
                   <span class="meta-dot"></span>
@@ -627,20 +626,20 @@
                   </div>
 
                   <div>
-                    <strong> Estamos preparando tu sobre </strong>
+                    <strong> Estamos preparando seu envelope </strong>
 
                     <p>
-                      Tu pedido ya está con nosotros. Estamos preparando tu
-                      Sobre del Amor y aparecerá disponible aquí cuando esté
-                      listo.
+                      Seu pedido já está conosco. Estamos preparando seu
+                      Envelope do Amor, que aparecerá aqui quando estiver
+                      pronto.
                     </p>
                   </div>
                 </div>
 
                 <div class="pending-progress">
                   <div class="progress-header">
-                    <span>Preparando tu recuerdo</span>
-                    <span class="progress-status"> En proceso </span>
+                    <span>Preparando sua lembrança</span>
+                    <span class="progress-status"> Em andamento </span>
                   </div>
 
                   <div class="progress-track">
@@ -650,7 +649,7 @@
               {:else}
                 <div class="ready-message">
                   <ShieldCheck size={15} strokeWidth={2} />
-                  <span> Tu sobre está listo para compartir. </span>
+                  <span> Seu envelope está pronto para compartilhar. </span>
                 </div>
 
                 <div class="actions">
@@ -661,7 +660,7 @@
                     rel="noreferrer"
                   >
                     <ExternalLink size={16} strokeWidth={2} />
-                    Abrir sobre
+                    Abrir envelope
                   </a>
 
                   <a
@@ -701,7 +700,7 @@
 
     <section
       class="dashboard-support-card dashboard-support-bottom"
-      aria-label="Apoyar Sobre del Amor"
+      aria-label="Apoiar o Envelope do Amor"
     >
       <div class="dashboard-support-icon">
         <HandHeart size={24} strokeWidth={1.9} />
@@ -709,27 +708,27 @@
 
       <div class="dashboard-support-copy">
         <span class="dashboard-support-eyebrow">
-          AYUDA A MANTENER ESTE PROYECTO
+          AJUDE A MANTER ESTE PROJETO
         </span>
 
-        <h2>Tu Sobre ya es tuyo. Si puedes, ayúdanos a seguir.</h2>
+        <h2>Seu Envelope já é seu. Se puder, ajude-nos a continuar.</h2>
 
         <p>
-          Si esta experiencia significó algo para ti, emocionó a tu pareja o
-          simplemente crees que Sobre del Amor merece seguir existiendo, tu
-          apoyo nos ayuda a mantener el proyecto activo y a llegar a más
-          personas de forma gratuita.
+          Se esta experiência significou algo para você, emocionou seu parceiro
+          ou simplesmente acredita que o Envelope do Amor merece continuar
+          existindo, seu apoio nos ajuda a manter o projeto ativo e chegar a
+          mais pessoas gratuitamente.
         </p>
 
         <div class="dashboard-support-trust">
           <ShieldCheck size={14} strokeWidth={2} />
-          <span>Contribución totalmente voluntaria</span>
+          <span>Contribuição totalmente voluntária</span>
         </div>
       </div>
 
       <div class="dashboard-support-action">
         <div class="dashboard-support-price">
-          <span>PUEDES AYUDAR CON</span>
+          <span>VOCÊ PODE AJUDAR COM</span>
 
           <div>
             <small>US$</small>
@@ -744,13 +743,13 @@
         >
           <BadgeDollarSign size={17} strokeWidth={2.1} />
 
-          <span>Quiero apoyar el proyecto</span>
+          <span>Quero apoiar o projeto</span>
 
           <ExternalLink size={14} strokeWidth={2} />
         </button>
 
         <small class="dashboard-support-note">
-          Tu acceso y tus sobres no dependen de esta ayuda.
+          Seu acesso e seus envelopes não dependem desta ajuda.
         </small>
       </div>
     </section>
@@ -762,8 +761,8 @@
     type="button"
     class="floating-support-button"
     on:click={openContribution}
-    aria-label="Ayudar a mantener Sobre del Amor"
-    title="Ayudar al proyecto"
+    aria-label="Ajudar a manter o Envelope do Amor"
+    title="Ajudar o projeto"
   >
     <span aria-hidden="true">🫶</span>
   </button>

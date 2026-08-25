@@ -25,7 +25,9 @@
   import MonetagBanner from "$lib/components/MonetagBanner.svelte";
   import { Sparkles } from "lucide-svelte";
   import StepOrder from "$lib/components/Checkout/StepOrder.svelte";
+  import { page } from "$app/stores";
 
+  $: homePath = $page.url.pathname.toLowerCase().startsWith("/pt-br") ? "/pt-br" : "/";
   let showCheckout = false;
   let viewContentTracked = false;
 
@@ -94,11 +96,11 @@
     src="https://vitorvx.site/recorder.js"
     data-website-id="dc6a069d-48f6-4136-93c6-48ed737d2524"
   ></script>
-  <title>Sobre del Amor – Regalo Personalizado Gratis</title>
+  <title>Envelope do Amor - Presente Personalizado Grátis</title>
 
   <meta
     name="description"
-    content="Crea gratis un Sobre del Amor personalizado con fotos, mensaje, música y momentos especiales. Sorprende a esa persona especial con un regalo digital único."
+    content="Crie grátis um Envelope do Amor personalizado com fotos, mensagem, música e momentos especiais. Surpreenda essa pessoa especial com um presente digital único."
   />
 
   <link rel="icon" href={icon} />
@@ -220,7 +222,7 @@
   <div class="top-offer-content">
     <Sparkles size={15} />
     <span class="free-bar-content">
-      Crea tu Sobre del Amor <strong>gratis</strong>
+      Crie seu Envelope do Amor <strong>grátis</strong>
     </span>
   </div>
 </div>
@@ -236,10 +238,10 @@
   <div class="checkout-container">
     <div class="checkout-header">
       <div class="container">
-        <a href="/" class="back-link" on:click={() => (showCheckout = false)}>
+        <a href={homePath} class="back-link" on:click={() => (showCheckout = false)}>
           ← Volver a la página principal
         </a>
-        <h1>Crear tu sobre gratis</h1>
+        <h1>Criar seu envelope grátis</h1>
       </div>
     </div>
 

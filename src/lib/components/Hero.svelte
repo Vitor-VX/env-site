@@ -80,7 +80,7 @@
       }}
       role="dialog"
       aria-modal="true"
-      aria-label="Ejemplo interactivo del Sobre del Amor"
+      aria-label="Exemplo interativo do Envelope do Amor"
       on:click={(e) => e.stopPropagation()}
       on:keydown={() => {}}
     >
@@ -92,8 +92,8 @@
           </div>
 
           <div>
-            <strong>Así se verá tu sorpresa</strong>
-            <span>Explora un Sobre del Amor real</span>
+            <strong>Assim será sua surpresa</strong>
+            <span>Explore um Envelope do Amor real</span>
           </div>
         </div>
 
@@ -101,7 +101,7 @@
           type="button"
           class="btn-close"
           on:click={onClosePreview}
-          aria-label="Cerrar vista previa"
+          aria-label="Fechar prévia"
         >
           <X size={21} />
         </button>
@@ -112,7 +112,7 @@
         {#if iframePreloaded}
           <iframe
             src={urlPreview}
-            title="Vista previa del Sobre del Amor"
+            title="Prévia do Envelope do Amor"
             frameborder="0"
             allow="autoplay"
             loading="eager"
@@ -144,21 +144,21 @@
       <div class="badge">
         <Sparkles size={13} strokeWidth={2.4} />
 
-        <span> 100% gratis · Haz algo especial hoy </span>
+        <span> 100% grátis · Faça algo especial hoje </span>
       </div>
 
       <!-- HEADLINE -->
       <h1 class="hero-title">
-        Convierte vuestros recuerdos en
+        Transforme suas lembranças em
 
-        <span class="title-romantic"> una sorpresa que nunca olvidará </span>
+        <span class="title-romantic"> uma surpresa que nunca esquecerá </span>
       </h1>
 
       <!-- SUBHEADLINE -->
       <p class="hero-subtitle">
-        Crea gratis un <strong>Sobre del Amor personalizado</strong>
-        con vuestras fotos, una canción especial, un mensaje hecho por ti y el tiempo
-        que lleváis juntos.
+        Crie grátis um <strong>Envelope do Amor personalizado</strong>
+        com suas fotos, uma música especial, uma mensagem feita por você e o tempo
+        que estão juntos.
       </p>
 
       <!-- ===================================================
@@ -169,20 +169,20 @@
         <button type="button" class="btn-primary" on:click={scrollToCheckout}>
           <HandHeart size={21} strokeWidth={2.3} />
 
-          <span> Crear mi Sobre del Amor gratis </span>
+          <span> Criar meu Envelope do Amor grátis </span>
         </button>
 
         <div class="cta-note">
           <ShieldCheck size={14} strokeWidth={2.3} />
 
-          <span> Gratis · Sin tarjeta · Listo en pocos minutos </span>
+          <span> Grátis · Sem cartão · Pronto em poucos minutos </span>
         </div>
 
         <!-- DIVISOR -->
         <div class="example-divider">
           <span></span>
 
-          <p>¿Quieres ver cómo queda?</p>
+          <p>Quer ver como fica?</p>
 
           <span></span>
         </div>
@@ -200,9 +200,9 @@
           </div>
 
           <div class="example-copy">
-            <strong> Ver un ejemplo real </strong>
+            <strong> Ver um exemplo real </strong>
 
-            <span> Visualiza un Sobre del Amor antes de crear el tuyo </span>
+            <span> Veja um Envelope do Amor antes de criar o seu </span>
           </div>
 
           <span class="example-arrow"> → </span>

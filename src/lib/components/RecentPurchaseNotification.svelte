@@ -127,7 +127,7 @@
                     aria-hidden="true"
                 />
             </div>
-            <p>Acaba de adquirir un Sobre del Amor</p>
+            <p>Acabou de adquirir um Envelope do Amor</p>
             <span>Desde {activeNotification.city} · Hace un momento</span>
         </div>
 

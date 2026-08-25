@@ -74,7 +74,7 @@
     try {
       const elements = window.checkoutElements.init("inlineCheckout", {
         offer: hotmartOfferCode,
-        locale: "es",
+        locale: "pt-BR",
 
         prefilledInfo: {
           name: customerData?.name ?? "",
@@ -127,9 +127,9 @@
           Pago seguro
         </span>
 
-        <h2>Finaliza tu compra</h2>
+        <h2>Finalize sua compra</h2>
 
-        <p>Elige tu método de pago y completa tu pedido.</p>
+        <p>Escolha seu método de pagamento e conclua seu pedido.</p>
       </div>
 
       <div class="checkout-card">
@@ -138,7 +138,7 @@
             <AlertCircle size={20} />
 
             <div>
-              <strong>No pudimos cargar el pago</strong>
+              <strong>Não foi possível carregar o pagamento</strong>
 
               <span> Intenta actualizar la página. </span>
             </div>

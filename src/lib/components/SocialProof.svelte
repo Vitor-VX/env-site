@@ -42,11 +42,11 @@
     <div class="text-center mb-8">
       <div class="badge-mini">
         <Heart size={14} fill="currentColor" />
-        <span>Social Proof</span>
+        <span>Prova social</span>
       </div>
-      <h2 class="section-title">Quién ya vivió este amor</h2>
+      <h2 class="section-title">Quem já viveu esse amor</h2>
       <p class="subtitle">
-        Mira cómo quedaron los <strong>sobres</strong> de algunas parejas enamoradas
+        Veja como ficaram os <strong>envelopes</strong> de alguns casais apaixonados
       </p>
     </div>
 
@@ -59,7 +59,7 @@
         {#each reviews as review}
           <div class="proof-card">
             <div class="image-container">
-              <img src={review.img} alt="Sobre de la pareja" />
+              <img src={review.img} alt="Envelope do casal" />
               <div class="overlay">
                 <!-- <span class="tag">{review.tag}</span> -->
               </div>
@@ -75,7 +75,7 @@
               <h3>{review.couple}</h3>
               <div class="verified">
                 <CheckCircle2 size={14} />
-                <span>Sobre enviado</span>
+                <span>Envelope enviado</span>
               </div>
             </div>
           </div>
@@ -90,12 +90,12 @@
     <div class="footer-stats">
       <div class="stat">
         <MessageSquare size={20} />
-        <span>Envío directo por Email</span>
+        <span>Envio direto por e-mail</span>
       </div>
       <div class="divider-dot"></div>
       <div class="stat">
         <CheckCircle2 size={20} />
-        <span>Satisfacción garantizada</span>
+        <span>Satisfação garantida</span>
       </div>
     </div>
   </div>

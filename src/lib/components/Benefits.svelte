@@ -14,44 +14,44 @@
     {
       icon: Mail,
       iconClass: "icon-envelope",
-      kicker: "Experiencia Visual",
-      title: "Diseño Único e Interactivo",
+      kicker: "Experiência visual",
+      title: "Design único e interativo",
       description:
-        "Combina vuestras fotos, palabras y recuerdos en una experiencia digital creada especialmente para esa persona.",
+        "Combine suas fotos, palavras e lembranças em uma experiência digital criada especialmente para essa pessoa.",
       detailIcon: Heart,
-      detailText: "Sorpresa garantizada",
+      detailText: "Surpresa garantida",
     },
     {
       icon: Music,
       iconClass: "icon-music",
-      kicker: "Emoción Sonora",
-      title: "Su Canción Especial",
+      kicker: "Emoção sonora",
+      title: "Sua música especial",
       description:
-        "Elige una canción especial para acompañar el momento y hacer que abrir el sobre se sienta todavía más vuestro.",
+        "Escolha uma música especial para acompanhar o momento e fazer com que abrir o envelope seja ainda mais especial.",
       detailIcon: Sparkles,
-      detailText: "Reproducción automática",
+      detailText: "Reprodução automática",
       featured: true,
-      badge: "Más especial",
+      badge: "Mais especial",
     },
     {
       icon: Clock,
       iconClass: "icon-clock",
-      kicker: "Cada Segundo Cuenta",
-      title: "Contador de Tiempo Juntos",
+      kicker: "Cada segundo conta",
+      title: "Contador de tempo juntos",
       description:
-        "Convierte vuestra fecha especial en un contador vivo que muestra cuánto tiempo lleváis compartiendo esta historia.",
+        "Transforme sua data especial em um contador vivo que mostra há quanto tempo vocês compartilham esta história.",
       detailIcon: Heart,
-      detailText: "Tiempo en vivo",
+      detailText: "Tempo ao vivo",
     },
     {
       icon: Smartphone,
       iconClass: "icon-mobile",
-      kicker: "Para Siempre",
-      title: "Acceso para Siempre",
+      kicker: "Para sempre",
+      title: "Acesso para sempre",
       description:
-        "Al terminar, recibes un enlace exclusivo para abrir tu Sobre del Amor cuando quieras y compartirlo con esa persona especial.",
+        "Ao terminar, você recebe um link exclusivo para abrir seu Envelope do Amor quando quiser e compartilhá-lo com essa pessoa especial.",
       detailIcon: Zap,
-      detailText: "Disponible 24/7",
+      detailText: "Disponível 24 horas",
     },
   ];
 </script>
@@ -62,17 +62,17 @@
     <div class="section-header">
       <span class="eyebrow">
         <Sparkles size={15} strokeWidth={2.2} />
-        Gratis, Personal y Especial
+        Grátis, personalizado e especial
       </span>
 
       <h2 class="section-title">
-        ¿Qué hace especial al
-        <span>Sobre del Amor?</span>
+        O que torna especial o
+        <span>Envelope do Amor?</span>
       </h2>
 
       <p class="section-subtitle">
-        No necesitas comprar un regalo caro para sorprender. Crea algo personal,
-        emotivo y único usando vuestros propios recuerdos.
+        Você não precisa comprar um presente caro para surpreender. Crie algo pessoal,
+        emocionante e único usando suas próprias lembranças.
       </p>
     </div>
   </div>
@@ -114,8 +114,8 @@
           <Heart size={18} strokeWidth={2} />
         </div>
         <div>
-          <strong>100% gratis</strong>
-          <span>No necesitas tarjeta ni realizar ningún pago</span>
+          <strong>100% grátis</strong>
+          <span>Você não precisa de cartão nem fazer qualquer pagamento</span>
         </div>
       </div>
 
@@ -126,10 +126,8 @@
           <Sparkles size={18} strokeWidth={2} />
         </div>
         <div>
-          <strong>Solo algunos anuncios</strong>
-          <span
-            >Algunas etapas pueden mostrar o abrir contenido patrocinado</span
-          >
+          <strong>Apenas alguns anúncios</strong>
+          <span>Algumas etapas podem exibir ou abrir conteúdo patrocinado</span>
         </div>
       </div>
 
@@ -140,8 +138,8 @@
           <Zap size={18} strokeWidth={2} />
         </div>
         <div>
-          <strong>Tú creas, nosotros lo mantenemos gratis</strong>
-          <span>La publicidad ayuda a mantener disponible el servicio</span>
+          <strong>Você cria, nós mantemos grátis</strong>
+          <span>A publicidade ajuda a manter o serviço disponível</span>
         </div>
       </div>
     </div>
@@ -149,8 +147,8 @@
     <p class="free-explanation">
       <LockKeyhole size={15} strokeWidth={2} />
       <span>
-        No pagas con dinero. Para mantener el Sobre del Amor gratis, durante la
-        creación podrás encontrar algunos anuncios o enlaces patrocinados.
+        Você não paga com dinheiro. Para manter o Envelope do Amor grátis, durante a
+        criação você poderá encontrar alguns anúncios ou links patrocinados.
       </span>
     </p>
   </div>

@@ -104,61 +104,61 @@
     {
       id: "persona-favorita",
 
-      title: "Para mi persona favorita",
+      title: "Para minha pessoa favorita",
 
-      text: `Desde que llegaste a mi vida, muchas cosas empezaron a sentirse más bonitas. Gracias por cada sonrisa, cada abrazo y cada momento que hemos compartido.
+      text: `Desde que você chegou à minha vida, muitas coisas começaram a ficar mais bonitas. Obrigado por cada sorriso, cada abraço e cada momento que compartilhamos.
 
-No sé qué nos espera en el futuro, pero sí sé que quiero seguir creando recuerdos contigo y disfrutando cada etapa a tu lado.
+    Não sei o que nos espera no futuro, mas sei que quero continuar criando lembranças com você e aproveitando cada etapa ao seu lado.
 
-Este pequeño detalle es solo una forma de recordarte lo importante que eres para mí. Te elegiría una y otra vez.`,
+    Este pequeno detalhe é apenas uma forma de lembrar o quanto você é importante para mim. Eu escolheria você outra vez.`,
     },
 
     {
       id: "gracias",
 
-      title: "Gracias por estar conmigo",
+      title: "Obrigado por estar comigo",
 
-      text: `Quiero aprovechar este momento para agradecerte por todo lo que hemos vivido juntos. Por estar en los días buenos, por acompañarme en los difíciles y por hacer especiales hasta los momentos más simples.
+      text: `Quero aproveitar este momento para agradecer por tudo o que vivemos juntos. Por estar nos dias bons, por me acompanhar nos difíceis e por tornar especiais até os momentos mais simples.
 
-Tenerte en mi vida es uno de esos regalos que nunca quiero dejar de valorar.
+    Ter você na minha vida é um daqueles presentes que nunca quero deixar de valorizar.
 
-Espero que sigamos compartiendo risas, sueños, aventuras y muchos recuerdos más.`,
+    Espero que continuemos compartilhando risadas, sonhos, aventuras e muitas outras lembranças.`,
     },
 
     {
       id: "encontrarte",
 
-      title: "Qué bonito encontrarte",
+      title: "Que bom encontrar você",
 
-      text: `Entre tantas personas y tantos caminos posibles, la vida hizo que coincidiéramos nosotros.
+      text: `Entre tantas pessoas e tantos caminhos possíveis, a vida fez com que nossos caminhos se cruzassem.
 
-Desde entonces hemos construido momentos que guardo con muchísimo cariño. Tal vez nuestra historia no sea perfecta, pero es nuestra, y eso la hace increíblemente especial.
+    Desde então construímos momentos que guardo com muito carinho. Talvez nossa história não seja perfeita, mas é nossa, e isso a torna incrivelmente especial.
 
-Gracias por llegar a mi vida y por convertir tantos días comunes en recuerdos que nunca quiero olvidar.`,
+    Obrigado por chegar à minha vida e transformar tantos dias comuns em lembranças que nunca quero esquecer.`,
     },
 
     {
       id: "te-amo",
 
-      title: "Te amo más de lo que imaginas",
+      title: "Amo você mais do que imagina",
 
-      text: `A veces siento que las palabras no son suficientes para explicar todo lo que significas para mí.
+      text: `Às vezes sinto que as palavras não são suficientes para explicar tudo o que você significa para mim.
 
-Amo nuestras conversaciones, nuestras risas, nuestros pequeños momentos y hasta esas cosas simples que solo nosotros entendemos.
+    Amo nossas conversas, nossas risadas, nossos pequenos momentos e até aquelas coisas simples que só nós entendemos.
 
-Quiero que recuerdes siempre que eres una persona muy especial en mi vida y que cada recuerdo contigo ocupa un lugar enorme en mi corazón.`,
+    Quero que você sempre se lembre de que é uma pessoa muito especial na minha vida e que cada lembrança com você ocupa um lugar enorme no meu coração.`,
     },
 
     {
       id: "futuro",
 
-      title: "Por muchos momentos más",
+      title: "Por muitos momentos mais",
 
-      text: `Cuando pienso en nosotros, no recuerdo solamente los grandes momentos. También pienso en las conversaciones sin sentido, las risas inesperadas, los abrazos y todos esos pequeños detalles que hicieron nuestra historia especial.
+      text: `Quando penso em nós, não lembro apenas dos grandes momentos. Também penso nas conversas sem sentido, nas risadas inesperadas, nos abraços e em todos aqueles pequenos detalhes que tornaram nossa história especial.
 
-Quiero seguir sumando recuerdos contigo, descubriendo lugares, viviendo nuevas experiencias y celebrando cada etapa que venga.
+    Quero continuar somando lembranças com você, descobrindo lugares, vivendo novas experiências e celebrando cada etapa que vier.
 
-Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir.`,
+    Que isso seja apenas uma pequena parte de tudo o que ainda temos para viver.`,
     },
   ];
 
@@ -253,14 +253,14 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     if (unlockBusy) return;
 
     if (stage !== unlockStage + 1) {
-      unlockError = "Completa primero el paso anterior.";
+      unlockError = "Complete primeiro a etapa anterior.";
       return;
     }
 
     if (!isDirectLinkConfigured()) {
       event?.preventDefault();
       unlockError =
-        "Configura tu Direct Link de Monetag antes de publicar esta página.";
+        "Configure seu Direct Link da Monetag antes de publicar esta página.";
       return;
     }
 
@@ -298,7 +298,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     if (!query) {
       youtubeResults = [];
 
-      youtubeError = "Escribe el nombre de una canción para buscar.";
+      youtubeError = "Digite o nome de uma música para buscar.";
 
       return;
     }
@@ -316,14 +316,14 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
       if (!response.ok) {
         throw new Error(
-          data?.error || "No pudimos buscar canciones en YouTube.",
+          data?.error || "Não foi possível buscar músicas no YouTube.",
         );
       }
 
       youtubeResults = (data.items || []).map((item: any) => ({
         id: item.id || "",
 
-        title: item.title || "Canción sin título",
+        title: item.title || "Música sem título",
 
         channel: item.channel || "YouTube",
 
@@ -335,13 +335,13 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
       }));
 
       if (!youtubeResults.length) {
-        youtubeError = "No encontramos ninguna canción con esa búsqueda.";
+        youtubeError = "Não encontramos nenhuma música com essa busca.";
       }
     } catch (error) {
       youtubeError =
         error instanceof Error
           ? error.message
-          : "No pudimos buscar canciones en YouTube.";
+          : "Não foi possível buscar músicas no YouTube.";
 
       youtubeResults = [];
     } finally {
@@ -498,7 +498,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data?.error || "No se pudo guardar el sobre.");
+      throw new Error(data?.error || "Não foi possível salvar o envelope.");
     }
 
     return data;
@@ -512,7 +512,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     const p = people[0];
 
     if (!p?.title?.trim()) {
-      alert("Escribe el título de tu sorpresa.");
+      alert("Digite o título da sua surpresa.");
 
       return false;
     }
@@ -520,44 +520,44 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     const photos = Array.isArray(p?.photos) ? p.photos.filter(Boolean) : [];
 
     if (!photos.length) {
-      alert("Añade al menos una foto especial.");
+      alert("Adicione pelo menos uma foto especial.");
 
       return false;
     }
 
     if (!p?.message?.trim()) {
-      alert("Escribe tu mensaje romántico.");
+      alert("Digite sua mensagem romântica.");
 
       return false;
     }
 
     if (!p?.sender?.trim()) {
-      alert("Escribe cómo quieres firmar tu mensaje.");
+      alert("Digite como deseja assinar sua mensagem.");
 
       return false;
     }
 
     if (!customerData.email.trim()) {
-      alert("Ingresa el correo que utilizarás para acceder a tu sobre.");
+      alert("Digite o e-mail que usará para acessar seu envelope.");
 
       return false;
     }
 
     if (p?.showTimer && !p?.startDate) {
-      alert("Selecciona la fecha de inicio de vuestra relación.");
+      alert("Selecione a data de início do relacionamento.");
 
       return false;
     }
 
     if (p?.hasMusic) {
       if (!p.musicUrl || p.musicUrl.trim() === "") {
-        alert("Selecciona una canción o ingresa un enlace de YouTube.");
+        alert("Selecione uma música ou insira um link do YouTube.");
 
         return false;
       }
 
       if (!p.musicUrl.startsWith("https://")) {
-        alert("Ingresa un enlace válido de YouTube.");
+        alert("Insira um link válido do YouTube.");
 
         return false;
       }
@@ -566,7 +566,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
         !p.musicUrl.includes("youtube.com") &&
         !p.musicUrl.includes("youtu.be")
       ) {
-        alert("El enlace debe pertenecer a YouTube.");
+        alert("O link deve pertencer ao YouTube.");
 
         return false;
       }
@@ -583,7 +583,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     if (unlockBusy) return;
 
     if (!creationUnlocked) {
-      unlockError = "Completa los tres pasos antes de generar tu regalo.";
+      unlockError = "Complete as três etapas antes de gerar seu presente.";
       return;
     }
 
@@ -678,7 +678,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
       alert(
         error instanceof Error
           ? error.message
-          : "No pudimos generar tu sobre. Inténtalo nuevamente.",
+          : "Não foi possível gerar seu envelope. Tente novamente.",
       );
     }
   }
@@ -714,13 +714,13 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
       </div>
 
       <div class="header-texts">
-        <span class="pre-title"> Crea tu regalo gratis </span>
+        <span class="pre-title"> Crie seu presente grátis </span>
 
-        <h2>Tu Sobre del Amor</h2>
+        <h2>Seu Envelope do Amor</h2>
 
         <p>
-          Personaliza tu sorpresa paso a paso. Algunas etapas incluyen una
-          apertura patrocinada que ayuda a mantener el servicio gratuito.
+          Personalize sua surpresa passo a passo. Algumas etapas incluem uma
+          abertura patrocinada que ajuda a manter o serviço gratuito.
         </p>
       </div>
     </div>
@@ -732,13 +732,13 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     <div class="unlock-progress-card">
       <div class="progress-top">
         <div>
-          <span class="progress-eyebrow"> Tu progreso </span>
+          <span class="progress-eyebrow"> Seu progresso </span>
 
           <strong>
             {Math.min(unlockStage, TOTAL_UNLOCKS)}
             de
             {TOTAL_UNLOCKS}
-            pasos completados
+            etapas concluídas
           </strong>
         </div>
 
@@ -757,7 +757,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
       <div class="progress-steps">
         <span class:done={unlockStage >= 1}> Personalización </span>
 
-        <span class:done={unlockStage >= 2}> Mensaje </span>
+        <span class:done={unlockStage >= 2}> Mensagem </span>
 
         <span class:done={unlockStage >= 3}> Detalles finales </span>
       </div>
@@ -784,9 +784,9 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
             <div>
               <span class="step-number"> Paso 1 </span>
 
-              <h3>Título de la sorpresa</h3>
+              <h3>Título da surpresa</h3>
 
-              <p>Ponle un título especial a vuestro regalo.</p>
+              <p>Dê um título especial ao seu presente.</p>
             </div>
 
             {#if titleUnlocked}
@@ -801,14 +801,14 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
             <div class="feature-content" transition:slide>
               <div class="form-group">
                 <label for="env-title">
-                  ¿Cuál será el título de la sorpresa?
+                  Qual será o título da surpresa?
                 </label>
 
                 <input
                   id="env-title"
                   type="text"
                   maxlength="100"
-                  placeholder="Ej.: Para el amor de mi vida"
+                  placeholder="Ex.: Para o amor da minha vida"
                   value={people[0]?.title || ""}
                   on:input={(e) =>
                     handleDataUpdate("title", e.currentTarget.value)}
@@ -823,10 +823,10 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
               <div class="unlock-box-copy">
                 <span>Paso 1 de 3</span>
-                <strong>Empieza a personalizar tu regalo</strong>
+                <strong>Comece a personalizar seu presente</strong>
                 <p>
-                  Continúa para liberar el título y las fotos. Se abrirá una
-                  oferta patrocinada en una nueva pestaña.
+                  Continue para liberar o título e as fotos. Uma oferta
+                  patrocinada será aberta em uma nova aba.
                 </p>
               </div>
 
@@ -861,9 +861,9 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
             <div>
               <span class="step-number"> Paso 2 </span>
 
-              <h3>Vuestras fotos</h3>
+              <h3>Suas fotos</h3>
 
-              <p>Añade hasta tres recuerdos especiales.</p>
+              <p>Adicione até três lembranças especiais.</p>
             </div>
 
             {#if photosUnlocked}
@@ -877,11 +877,11 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
           {#if photosUnlocked}
             <div class="feature-content" transition:slide>
               <div class="form-group">
-                <label> Selecciona hasta 3 fotos especiales </label>
+                <label> Selecione até 3 fotos especiais </label>
 
                 <span class="field-help">
-                  Elige recuerdos que representen momentos importantes de
-                  vuestra historia.
+                  Escolha lembranças que representem momentos importantes da
+                  sua história.
                 </span>
 
                 <div class="photo-grid">
@@ -947,9 +947,9 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
             <div>
               <span class="step-number"> Paso 3 </span>
 
-              <h3>Mensaje romántico</h3>
+              <h3>Mensagem romântica</h3>
 
-              <p>Escribe todo lo que quieres decirle.</p>
+              <p>Escreva tudo o que deseja dizer.</p>
             </div>
 
             {#if messageUnlocked}
@@ -964,21 +964,21 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
             <div class="feature-content" transition:slide>
               <div class="form-group">
                 <label for="env-msg">
-                  ¿Qué quieres decirle a esa persona especial?
+                  O que deseja dizer a essa pessoa especial?
                 </label>
 
                 <textarea
                   id="env-msg"
                   rows="7"
                   maxlength="1500"
-                  placeholder="Escribe aquí todo lo que quieres expresar..."
+                  placeholder="Escreva aqui tudo o que deseja expressar..."
                   value={people[0]?.message || ""}
                   on:input={(e) =>
                     handleDataUpdate("message", e.currentTarget.value)}
                 ></textarea>
 
                 <div class="message-bottom">
-                  <span> Puedes editarlo cuando quieras. </span>
+                  <span> Você pode editar quando quiser. </span>
 
                   <span class="message-counter">
                     {(people[0]?.message || "").length}
@@ -994,13 +994,13 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                   <span class="preset-eyebrow">
                     <Sparkles size={13} />
 
-                    ¿Necesitas inspiración?
+                    Precisa de inspiração?
                   </span>
 
-                  <h4>Elige un mensaje para empezar</h4>
+                  <h4>Escolha uma mensagem para começar</h4>
 
                   <p>
-                    Puedes utilizarlo tal como está o personalizarlo después.
+                    Você pode usá-la como está ou personalizá-la depois.
                   </p>
                 </div>
 
@@ -1028,7 +1028,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                       >
                         <Sparkles size={14} />
 
-                        Usar este mensaje
+                        Usar esta mensagem
                       </button>
                     </article>
                   {/each}
@@ -1037,7 +1037,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
               <div class="form-group">
                 <label for="env-sender">
-                  ¿Cómo quieres firmar tu mensaje?
+                  Como deseja assinar sua mensagem?
                 </label>
 
                 <input
@@ -1059,10 +1059,10 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
               <div class="unlock-box-copy">
                 <span>Paso 2 de 3</span>
-                <strong>Continúa con tu mensaje</strong>
+                <strong>Continue com sua mensagem</strong>
                 <p>
-                  Libera el mensaje romántico y el contador. Se abrirá una
-                  oferta patrocinada en una nueva pestaña.
+                  Libere a mensagem romântica e o contador. Uma oferta
+                  patrocinada será aberta em uma nova aba.
                 </p>
               </div>
 
@@ -1099,9 +1099,9 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
             <div>
               <span class="step-number"> Paso 4 </span>
 
-              <h3>Tiempo juntos</h3>
+              <h3>Tempo juntos</h3>
 
-              <p>Muestra cuánto tiempo lleva vuestra historia.</p>
+              <p>Mostra há quanto tempo sua história existe.</p>
             </div>
 
             {#if timerUnlocked}
@@ -1128,10 +1128,10 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                   </div>
 
                   <div class="text-info">
-                    <strong> Activar contador de tiempo juntos </strong>
+                    <strong> Ativar contador de tempo juntos </strong>
 
                     <span>
-                      Mostraremos años, meses, días y tiempo desde vuestra fecha
+                      Mostraremos anos, meses, dias e tempo desde sua data
                       especial.
                     </span>
                   </div>
@@ -1142,7 +1142,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                     <label>
                       <Calendar size={16} />
 
-                      Fecha de inicio de la relación
+                      Data de início do relacionamento
                     </label>
 
                     <input
@@ -1176,9 +1176,9 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
             <div>
               <span class="step-number"> Paso 5 </span>
 
-              <h3>Vuestra canción</h3>
+              <h3>Sua música</h3>
 
-              <p>Haz que vuestra canción suene al abrir el regalo.</p>
+              <p>Faça sua música tocar ao abrir o presente.</p>
             </div>
 
             {#if musicUnlocked}
@@ -1205,11 +1205,11 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                   </div>
 
                   <div class="text-info">
-                    <strong> Añadir nuestra canción especial </strong>
+                    <strong> Adicionar nossa música especial </strong>
 
                     <span>
-                      Busca una canción de YouTube para acompañar vuestra
-                      sorpresa.
+                      Busque uma música no YouTube para acompanhar sua
+                      surpresa.
                     </span>
                   </div>
                 </label>
@@ -1219,12 +1219,12 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                     <label>
                       <Music size={16} />
 
-                      Nombre de la canción
+                      Nome da música
                     </label>
 
                     <input
                       type="text"
-                      placeholder="Ej.: Nuestra canción"
+                      placeholder="Ex.: Nossa música"
                       value={people[0]?.musicName || ""}
                       on:input={(e) => {
                         youtubeQuery = e.currentTarget.value;
@@ -1238,18 +1238,18 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                     <label>
                       <Youtube size={16} />
 
-                      Buscar canción en YouTube
+                      Buscar música no YouTube
                     </label>
 
                     <p class="conditional-description">
-                      Escribe el nombre de la canción y selecciona el resultado
-                      correcto.
+                      Digite o nome da música e selecione o resultado
+                      correto.
                     </p>
 
                     <div class="youtube-search-row">
                       <input
                         type="text"
-                        placeholder="Escribe el nombre de la canción"
+                        placeholder="Digite o nome da música"
                         bind:value={youtubeQuery}
                         on:keydown={(e) => {
                           if (e.key === "Enter") {
@@ -1315,7 +1315,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                     <label>
                       <Youtube size={16} />
 
-                      Enlace de YouTube
+                      Link do YouTube
                     </label>
 
                     <input
@@ -1327,7 +1327,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                     />
 
                     <span class="field-help small">
-                      Si eliges una canción arriba, este campo se completa
+                      Se você escolher uma música acima, este campo será preenchido
                       automáticamente.
                     </span>
                   </div>
@@ -1344,8 +1344,8 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                 <span>Paso 3 de 3</span>
                 <strong>Libera los últimos detalles</strong>
                 <p>
-                  Continúa para liberar la canción y la creación del enlace. Se
-                  abrirá una oferta patrocinada en una nueva pestaña.
+                  Continue para liberar a música e a criação do link. Uma oferta
+                  patrocinada será aberta em uma nova aba.
                 </p>
               </div>
 
@@ -1380,18 +1380,18 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
             </div>
 
             <div>
-              <span class="step-number"> Tu acceso </span>
+              <span class="step-number"> Seu acesso </span>
 
-              <h3>Correo electrónico</h3>
+              <h3>E-mail</h3>
 
-              <p>Te servirá para encontrar tus sobres más adelante.</p>
+              <p>Ele servirá para encontrar seus envelopes mais tarde.</p>
             </div>
 
             <span class="free-badge"> Sin anuncio </span>
           </div>
 
           <div class="form-group customer-email-group">
-            <label for="customer-email"> Tu correo electrónico </label>
+            <label for="customer-email"> Seu e-mail </label>
 
             <div class="email-input-wrapper">
               <Mail size={18} class="email-icon" />
@@ -1420,11 +1420,11 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
           <div class="final-copy">
             <span> Último paso </span>
 
-            <h3>Genera tu regalo 💌</h3>
+            <h3>Gere seu presente 💌</h3>
 
             <p>
-              Revisa tus datos y crea tu Sobre del Amor. No necesitas abrir
-              ninguna oferta adicional.
+              Revise seus dados e crie seu Envelope do Amor. Você não precisa abrir
+              nenhuma oferta adicional.
             </p>
           </div>
 
@@ -1442,7 +1442,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
               {:else}
                 <PlayCircle size={19} />
 
-                Generar mi enlace
+                Gerar meu link
 
                 <ChevronRight size={18} />
               {/if}
@@ -1451,11 +1451,11 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
             <div class="final-locked">
               <Lock size={16} />
 
-              Completa los pasos anteriores
+              Complete as etapas anteriores
             </div>
           {/if}
 
-          <small> No se realizará ningún cobro. </small>
+          <small> Nenhuma cobrança será realizada. </small>
         </div>
       </div>
 
@@ -1471,13 +1471,13 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
             <Heart size={20} fill="currentColor" />
           </div>
 
-          <span class="summary-eyebrow"> Tu regalo </span>
+          <span class="summary-eyebrow"> Seu presente </span>
 
-          <h3>Sobre del Amor</h3>
+          <h3>Envelope do Amor</h3>
 
           <p class="summary-intro">
-            Personaliza tu sorpresa paso a paso. Las aperturas patrocinadas
-            ayudan a mantener el servicio completamente gratis.
+            Personalize sua surpresa passo a passo. As aberturas patrocinadas
+            ajudam a manter o serviço completamente grátis.
           </p>
 
           <div class="summary-progress-list">
@@ -1498,7 +1498,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                 <Lock size={14} />
               {/if}
 
-              <span> Hasta 3 fotos </span>
+              <span> Até 3 fotos </span>
             </div>
 
             <div class:complete={messageUnlocked}>
@@ -1508,7 +1508,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                 <Lock size={14} />
               {/if}
 
-              <span> Mensaje romántico </span>
+              <span> Mensagem romântica </span>
             </div>
 
             <div class:complete={timerUnlocked}>
@@ -1518,7 +1518,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                 <Lock size={14} />
               {/if}
 
-              <span> Contador de tiempo </span>
+              <span> Contador de tempo </span>
             </div>
 
             <div class:complete={musicUnlocked}>
@@ -1528,7 +1528,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                 <Lock size={14} />
               {/if}
 
-              <span> Canción especial </span>
+              <span> Música especial </span>
             </div>
           </div>
 
@@ -1537,7 +1537,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
           <div class="free-summary">
             <span>Precio</span>
 
-            <strong> GRATIS </strong>
+            <strong> GRÁTIS </strong>
           </div>
 
           <div class="ad-supported">
@@ -1550,8 +1550,8 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
             <Sparkles size={15} />
 
             <span>
-              Tu progreso se guarda automáticamente. Cada paso desbloquea un
-              nuevo grupo de herramientas.
+              Seu progresso é salvo automaticamente. Cada etapa desbloqueia um
+              novo grupo de ferramentas.
             </span>
           </div>
         </div>

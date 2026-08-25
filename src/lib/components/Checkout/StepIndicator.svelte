@@ -3,7 +3,7 @@
   export let currentStep: number;
   
   const steps = [
-    'Crear',
+    'Criar',
     'Desbloquear'
   ];
 </script>

@@ -142,7 +142,7 @@
             }
 
             formData = {
-                title: response.title ?? "Una sorpresa para ti",
+                title: response.title ?? "Uma surpresa para você",
 
                 message: response.message ?? "",
 
@@ -165,7 +165,7 @@
 
                 musicUrl: response.music_url ?? null,
 
-                musicName: response.music_name ?? "Nuestra canción",
+                musicName: response.music_name ?? "Nossa música",
             };
 
             /*
@@ -183,7 +183,7 @@
                 startTimer();
             }
         } catch (error) {
-            console.error("Error al cargar el sobre:", error);
+            console.error("Erro ao carregar o envelope:", error);
 
             formData = null;
             notFound = true;
@@ -392,7 +392,7 @@
                 },
             });
         } catch (error) {
-            console.error("No se pudo iniciar YouTube:", error);
+            console.error("Não foi possível iniciar o YouTube:", error);
         }
     }
 

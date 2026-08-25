@@ -36,7 +36,7 @@
 
       if (!response.ok) {
         errorMessage =
-          "No encontramos una compra aprobada asociada a este correo.";
+          "Não encontramos uma compra aprovada associada a este e-mail.";
         return;
       }
 
@@ -51,7 +51,7 @@
     } catch (error) {
       console.error(error);
 
-      errorMessage = "No pudimos acceder a tu cuenta. Inténtalo nuevamente.";
+      errorMessage = "Não foi possível acessar sua conta. Tente novamente.";
     } finally {
       isLoading = false;
     }
@@ -59,11 +59,11 @@
 </script>
 
 <svelte:head>
-  <title>Área del cliente | Sobre del Amor</title>
+  <title>Área do cliente | Envelope do Amor</title>
 
   <meta
     name="description"
-    content="Accede a tus Sobres del Amor utilizando el correo de tu compra."
+    content="Acesse seus Envelopes do Amor usando o e-mail da sua compra."
   />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -99,8 +99,8 @@
       </div>
 
       <div class="brand-copy">
-        <strong>Sobre del Amor</strong>
-        <span>Tu historia, siempre contigo</span>
+        <strong>Envelope do Amor</strong>
+        <span>Sua história, sempre com você</span>
       </div>
     </div>
 
@@ -111,18 +111,18 @@
       </div>
 
       <h1>
-        Vuelve a tus
+        Volte para seus
         <span>momentos especiales</span>
       </h1>
 
       <p class="subtitle">
-        Ingresa el correo utilizado en tu compra para acceder a todos tus Sobres
-        del Amor.
+        Digite o e-mail usado na sua compra para acessar todos os seus
+        Envelopes do Amor.
       </p>
 
       <form on:submit|preventDefault={handleLogin}>
         <div class="field">
-          <label for="email"> Correo electrónico </label>
+          <label for="email"> E-mail </label>
 
           <div class="input-container">
             <Mail size={18} strokeWidth={1.8} class="input-icon" />
@@ -133,7 +133,7 @@
               bind:value={email}
               required
               autocomplete="email"
-              placeholder="tu@email.com"
+              placeholder="seu@email.com"
             />
           </div>
         </div>
@@ -156,7 +156,7 @@
           disabled={isLoading || !email.trim()}
         >
           <span>
-            {isLoading ? "Buscando tus sobres..." : "Acceder a mis sobres"}
+            {isLoading ? "Buscando seus envelopes..." : "Acessar meus envelopes"}
           </span>
 
           {#if isLoading}
@@ -170,12 +170,12 @@
       <div class="secure-message">
         <ShieldCheck size={14} strokeWidth={2} />
 
-        <span> Acceso privado vinculado a tu compra </span>
+        <span> Acesso privado vinculado à sua compra </span>
       </div>
 
       <a href="/" class="back-link">
         <ArrowLeft size={14} strokeWidth={2} />
-        Volver al inicio
+        Voltar ao início
       </a>
     </div>
   </section>

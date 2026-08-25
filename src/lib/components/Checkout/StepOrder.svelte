@@ -7,9 +7,9 @@
 
 <div class="step-order">
   <div class="step-header">
-    <h2>Crea tu Sobre del Amor gratis</h2>
+    <h2>Crie seu Envelope do Amor grátis</h2>
     <p>
-      Completa cuatro desbloqueos breves para crear y compartir tu sorpresa.
+      Complete quatro desbloqueios breves para criar e compartilhar sua surpresa.
     </p>
   </div>
 
@@ -25,7 +25,7 @@
 
         <div class="pricing">
           <div class="price-wrapper">
-            <span class="price">GRATIS</span>
+            <span class="price">GRÁTIS</span>
           </div>
         </div>
 
@@ -36,7 +36,7 @@
             onNext();
           }}
         >
-          Crear mi sobre
+          Criar meu envelope
         </button>
       </div>
     {/each}

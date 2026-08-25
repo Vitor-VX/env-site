@@ -24,18 +24,18 @@
     <div class="free-header">
       <div class="free-badge">
         <Sparkles size={14} strokeWidth={2.4} />
-        <span>100% GRATIS</span>
+        <span>100% GRÁTIS</span>
       </div>
 
       <h2 class="section-title">
-        Crea tu Sobre del Amor
-        <span class="serif-italic">sin pagar dinero</span>
+        Crie seu Envelope do Amor
+        <span class="serif-italic">sem pagar dinheiro</span>
       </h2>
 
       <p class="section-subtitle">
-        Personaliza tu regalo completo con fotos, mensaje, música y vuestro
-        contador. Para mantener el servicio gratuito, durante la creación
-        aparecerán algunas experiencias patrocinadas.
+        Personalize seu presente completo com fotos, mensagem, música e seu
+        contador. Para manter o serviço gratuito, algumas experiências
+        patrocinadas aparecerão durante a criação.
       </p>
     </div>
 
@@ -45,19 +45,19 @@
 
       <div class="card-top">
         <div>
-          <span class="plan-eyebrow">TODO INCLUIDO</span>
-          <h3 class="plan-name">Sobre del Amor Gratis</h3>
+          <span class="plan-eyebrow">TUDO INCLUÍDO</span>
+          <h3 class="plan-name">Envelope do Amor Grátis</h3>
 
           <p class="plan-desc">
-            Crea una sorpresa digital completa, personalizada y lista para
-            compartir con esa persona especial.
+            Crie uma surpresa digital completa, personalizada e pronta para
+            compartilhar com essa pessoa especial.
           </p>
         </div>
 
         <div class="price-box">
-          <span class="price-label">Tu precio</span>
-          <strong>GRATIS</strong>
-          <small>Sin tarjeta · Sin suscripción</small>
+          <span class="price-label">Seu preço</span>
+          <strong>GRÁTIS</strong>
+          <small>Sem cartão · Sem assinatura</small>
         </div>
       </div>
 
@@ -72,35 +72,35 @@
               <div class="icon-check">
                 <Check size={12} strokeWidth={3} />
               </div>
-              <span><strong>1 Sobre Digital</strong> personalizado</span>
+              <span><strong>1 Envelope Digital</strong> personalizado</span>
             </li>
 
             <li>
               <div class="icon-check">
                 <Check size={12} strokeWidth={3} />
               </div>
-              <span>Hasta 3 fotos especiales</span>
+              <span>Até 3 fotos especiais</span>
             </li>
 
             <li>
               <div class="icon-check">
                 <Check size={12} strokeWidth={3} />
               </div>
-              <span>Tu carta o mensaje romántico</span>
+              <span>Sua carta ou mensagem romântica</span>
             </li>
 
             <li>
               <div class="icon-check">
                 <Check size={12} strokeWidth={3} />
               </div>
-              <span>Vuestra canción especial</span>
+              <span>Sua música especial</span>
             </li>
 
             <li>
               <div class="icon-check">
                 <Check size={12} strokeWidth={3} />
               </div>
-              <span>Contador del tiempo que lleváis juntos</span>
+              <span>Contador do tempo que estão juntos</span>
             </li>
 
             <li>
@@ -117,20 +117,20 @@
             <Heart size={22} strokeWidth={2.2} />
           </div>
 
-          <span class="content-label">¿CÓMO PUEDE SER GRATIS?</span>
+          <span class="content-label">COMO PODE SER GRÁTIS?</span>
 
           <h4>No pagas con dinero</h4>
 
           <p>
-            Algunas etapas pueden abrir una oferta o contenido patrocinado. Esa
-            publicidad nos ayuda a mantener el Sobre del Amor disponible
+            Algumas etapas podem abrir uma oferta ou conteúdo patrocinado. Essa
+            publicidade nos ajuda a manter o Envelope do Amor disponível
             gratuitamente.
           </p>
 
           <div class="sponsored-note">
             <ExternalLink size={15} strokeWidth={2} />
             <span>
-              Siempre te avisaremos cuando una etapa pueda abrir contenido
+              Sempre avisaremos quando uma etapa puder abrir conteúdo
               patrocinado.
             </span>
           </div>
@@ -139,11 +139,11 @@
 
       <button type="button" class="btn-checkout primary" on:click={handleStart}>
         <Heart size={19} strokeWidth={2.4} />
-        Crear mi Sobre del Amor gratis
+        Criar meu Envelope do Amor grátis
       </button>
 
       <p class="button-note">
-        Empieza ahora · No necesitas tarjeta · Lo creas en pocos minutos
+        Comece agora · Não precisa de cartão · Crie em poucos minutos
       </p>
     </article>
 
@@ -151,21 +151,21 @@
     <div class="trust-footer">
       <div class="trust-item">
         <ShieldCheck size={17} strokeWidth={2.2} class="trust-icon" />
-        <span>Sin pagos</span>
+        <span>Sem pagamentos</span>
       </div>
 
       <div class="trust-dot"></div>
 
       <div class="trust-item">
         <BadgeCheck size={17} strokeWidth={2.2} class="trust-icon" />
-        <span>Personalización completa</span>
+        <span>Personalização completa</span>
       </div>
 
       <div class="trust-dot"></div>
 
       <div class="trust-item">
         <Zap size={17} strokeWidth={2.2} class="trust-icon" />
-        <span>Listo en pocos minutos</span>
+        <span>Pronto em poucos minutos</span>
       </div>
     </div>
   </div>

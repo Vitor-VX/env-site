@@ -136,8 +136,8 @@ export const products: Product[] = [
   {
     id: "1",
     hotmartCheckoutUrl: "",
-    name: "Sobre del Amor",
-    description: "Una experiencia digital personalizada, totalmente gratuita.",
+    name: "Envelope do Amor",
+    description: "Uma experiência digital personalizada e totalmente gratuita.",
     price: 0,
     quantity: 1
   }

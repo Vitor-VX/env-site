@@ -9,14 +9,14 @@
     <div class="section-header">
       <span class="eyebrow">
         <Sparkles size={14} strokeWidth={2.2} />
-        Fácil, rápido y gratis
+        Fácil, rápido e grátis
       </span>
 
-      <h2 class="text-center section-title">Cómo crear tu sorpresa</h2>
+      <h2 class="text-center section-title">Como criar sua surpresa</h2>
 
       <p class="section-subtitle">
-        Solo necesitas unos minutos para transformar vuestros recuerdos en un
-        regalo digital único. No necesitas tarjeta ni realizar ningún pago.
+        Você só precisa de alguns minutos para transformar suas lembranças em um
+        presente digital único. Não precisa de cartão nem fazer qualquer pagamento.
       </p>
     </div>
 
@@ -32,11 +32,11 @@
           <Heart size={32} color="#ff4d6d" />
         </div>
 
-        <h3>Empieza gratis</h3>
+        <h3>Comece grátis</h3>
 
         <p>
-          Entra en el creador y comienza tu
-          <b>Sobre del Amor</b> sin pagar nada y sin introducir datos de tarjeta.
+          Entre no criador e comece seu
+          <b>Envelope do Amor</b> sem pagar nada e sem informar dados do cartão.
         </p>
       </div>
 
@@ -53,11 +53,11 @@
           <Edit3 size={32} color="#ff4d6d" />
         </div>
 
-        <h3>Personaliza vuestra historia</h3>
+        <h3>Personalize sua história</h3>
 
         <p>
-          Añade vuestras fotos favoritas, escribe un mensaje especial, elige
-          vuestra canción y configura el contador del tiempo que lleváis juntos.
+          Adicione suas fotos favoritas, escreva uma mensagem especial, escolha
+          sua música e configure o contador do tempo que estão juntos.
         </p>
       </div>
 
@@ -74,11 +74,11 @@
           <ExternalLink size={32} color="#ff4d6d" />
         </div>
 
-        <h3>Completa algunas etapas patrocinadas</h3>
+        <h3>Complete algumas etapas patrocinadas</h3>
 
         <p>
-          Para mantener el servicio <b>100% gratis</b>, algunas etapas pueden
-          abrir contenido u ofertas patrocinadas. Siempre te avisaremos antes.
+          Para manter o serviço <b>100% grátis</b>, algumas etapas podem
+          abrir conteúdo ou ofertas patrocinadas. Sempre avisaremos antes.
         </p>
       </div>
 
@@ -95,12 +95,12 @@
           <Send size={32} color="#ff4d6d" />
         </div>
 
-        <h3>Crea y comparte tu sorpresa</h3>
+        <h3>Crie e compartilhe sua surpresa</h3>
 
         <p>
-          Cuando termines, genera tu enlace exclusivo y compártelo con esa
-          persona especial para que pueda abrir su
-          <b>Sobre del Amor</b>.
+          Quando terminar, gere seu link exclusivo e compartilhe com essa
+          pessoa especial para que ela possa abrir seu
+          <b>Envelope do Amor</b>.
         </p>
       </div>
     </div>
@@ -108,18 +108,18 @@
     <div class="sponsored-note">
       <Sparkles size={15} strokeWidth={2.2} />
       <span>
-        Tú no pagas con dinero. La publicidad nos ayuda a mantener esta
-        experiencia disponible gratuitamente.
+        Você não paga com dinheiro. A publicidade nos ajuda a manter esta
+        experiência disponível gratuitamente.
       </span>
     </div>
 
     <div class="text-center mt-8">
       <button class="btn btn-primary btn-large" on:click={onStartCheckout}>
         <Heart size={19} strokeWidth={2.3} />
-        Crear mi Sobre del Amor gratis
+        Criar meu Envelope do Amor grátis
       </button>
 
-      <p class="cta-note">Gratis · Sin tarjeta · Listo en pocos minutos</p>
+      <p class="cta-note">Grátis · Sem cartão · Pronto em poucos minutos</p>
     </div>
   </div>
 </section>
