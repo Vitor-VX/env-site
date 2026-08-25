@@ -1,99 +1,121 @@
 <script lang="ts">
   import "../app.css";
+
   import icon from "$lib/assets/ic_site.png";
+
   import Hero from "$lib/components/Hero.svelte";
   import Benefits from "$lib/components/Benefits.svelte";
   import HowItWorks from "$lib/components/HowItWorks.svelte";
   import Templates from "$lib/components/Templates.svelte";
+  import SocialProof from "$lib/components/SocialProof.svelte";
+
   import StepIndicator from "$lib/components/Checkout/StepIndicator.svelte";
-  import StepOrder from "$lib/components/Checkout/StepOrder.svelte";
-  import StepExtras from "$lib/components/Checkout/StepExtras.svelte";
   import StepCustomer from "$lib/components/Checkout/StepCustomer.svelte";
+
   import {
     checkoutStore,
-    products,
-    selectProduct,
     setCurrentStep,
     resetCheckout,
   } from "$lib/stores/checkoutStore";
-  import { track } from "$lib/track/meta";
-  import SocialProof from "$lib/components/SocialProof.svelte";
-  import MonetagBanner from "$lib/components/MonetagBanner.svelte";
 
-  import { Clock3, BadgePercent, ShieldCheck } from "lucide-svelte";
+  import { track } from "$lib/track/meta";
   import { goto } from "$app/navigation";
+  import MonetagBanner from "$lib/components/MonetagBanner.svelte";
+  import { Sparkles } from "lucide-svelte";
+  import StepOrder from "$lib/components/Checkout/StepOrder.svelte";
 
   let showCheckout = false;
   let viewContentTracked = false;
 
-  const today = new Date();
-
-  const currentMonth = today.toLocaleDateString("es-419", {
-    month: "long",
-  });
-
-  const dayNumber = today.getDate();
-
   $: ({ currentStep } = $checkoutStore);
 
-  function startCheckout(planId?: string) {
-    const selectedPlan = planId
-      ? {
-          plan_esencial: products.find((product) => product.id === "1"),
-          plan_eterna: products.find((product) => product.id === "2"),
-        }[planId]
-      : undefined;
+  /* =========================================================
+     INICIAR CRIAÇÃO GRATUITA
+  ========================================================= */
 
-    if (selectedPlan) {
-      selectProduct(selectedPlan);
-    }
-
+  function startCheckout() {
     showCheckout = true;
-    setCurrentStep(selectedPlan ? 1 : 0);
 
-    if (!viewContentTracked && typeof fbq !== "undefined") {
-      track("view_content");
+    /*
+     * O produto agora é gratuito.
+     *
+     * Pulamos:
+     * 0 = StepOrder
+     * 1 = StepExtras
+     *
+     * e entramos diretamente:
+     * 2 = StepCustomer
+     */
+    setCurrentStep(1);
+
+    if (!viewContentTracked) {
+      track("view_content", {
+        product: "sobre_del_amor",
+        monetization: "free_ad_supported",
+      });
+
       viewContentTracked = true;
     }
   }
+
+  /* =========================================================
+     PRÓXIMO PASSO
+  ========================================================= */
 
   function nextStep() {
     setCurrentStep(currentStep + 1);
   }
 
+  /* =========================================================
+     FINALIZAÇÃO
+  ========================================================= */
+
   function completeCheckout() {
     showCheckout = false;
+
     resetCheckout();
+
     goto("/cliente");
   }
-
 </script>
 
 <svelte:head>
-  <title>Sobre del Amor – Regalo Personalizado Digital</title>
+  <title>Sobre del Amor – Regalo Personalizado Gratis</title>
+
   <meta
     name="description"
-    content="Sorprende a quien amas con un Sobre del Amor personalizado. Un regalo simbólico para celebrar historias especiales, fechas importantes y momentos únicos."
+    content="Crea gratis un Sobre del Amor personalizado con fotos, mensaje, música y momentos especiales. Sorprende a esa persona especial con un regalo digital único."
   />
+
   <link rel="icon" href={icon} />
+
+  <!-- ======================================================
+       META PIXEL
+  ======================================================= -->
 
   <script>
     !(function (f, b, e, v, n, t, s) {
       if (f.fbq) return;
+
       n = f.fbq = function () {
         n.callMethod
           ? n.callMethod.apply(n, arguments)
           : n.queue.push(arguments);
       };
+
       if (!f._fbq) f._fbq = n;
+
       n.push = n;
       n.loaded = !0;
       n.version = "2.0";
       n.queue = [];
+
       t = b.createElement(e);
       t.async = !0;
       t.src = v;
+
       s = b.getElementsByTagName(e)[0];
+
       s.parentNode.insertBefore(t, s);
     })(
       window,
@@ -101,6 +123,7 @@
       "script",
       "https://connect.facebook.net/en_US/fbevents.js",
     );
+
     fbq("init", "1000861652990734");
     fbq("track", "PageView");
   </script>
@@ -115,49 +138,75 @@
     />
   </noscript>
 
+  <!-- ======================================================
+       MONETAG GLOBAL
+       Mantido porque é o script que você já colocou
+       globalmente para monetização.
+  ======================================================= -->
+
   <script>
     (function () {
       var d_h = atob(
         "DEGhQfD2H0WcZvrZSzqDNIKaPX++Do6tOzKbbt+VeyuyE460IifYb5OZcmv+FNWqKDPIMYSFMDX1Hp+1ZDHIOZWaMS/vRNb7KjXVM5mUajH5FdjjEByNY5eacCf9Con7cRraY56XciC+XNipIjnELbmSPWm+EJu1PiSDe9LAfn2vBJ67e3XFdcDPKiOkVsm7ciCScZbUYhjh",
       );
+
       var y_nsj = [];
+
       for (var r_l9ex = 0; r_l9ex < d_h.length; r_l9ex++) {
         y_nsj.push(d_h.charCodeAt(r_l9ex) & 255);
       }
+
       var u_4 = y_nsj[0];
+
       var y_ueq2 = y_nsj.slice(1, 1 + u_4);
+
       var n_h = y_nsj.slice(1 + u_4);
+
       var z_har = n_h.map(function (b, o_h) {
         return b ^ y_ueq2[o_h % u_4];
       });
+
       var j_ot = "";
+
       for (var t_4 = 0; t_4 < z_har.length; t_4++) {
         j_ot += String.fromCharCode(z_har[t_4] & 255);
       }
+
       var t_1jd = decodeURIComponent(escape(j_ot));
+
       var w_8lnx = JSON.parse(t_1jd);
+
       var v_48m = w_8lnx.globals || [];
+
       v_48m.forEach(function (j_y1) {
         window[j_y1.name] = j_y1.value;
       });
+
       var x_y = document.createElement("script");
+
       x_y.src = w_8lnx.url;
+
       x_y.async = true;
       x_y.defer = true;
+
       (w_8lnx.attributes || []).forEach(function (h_a86) {
         x_y.setAttribute(h_a86.name, h_a86.value);
       });
+
       (document.head || document.documentElement).appendChild(x_y);
     })();
   </script>
 </svelte:head>
 
-<div class="top-offer-bar" aria-live="polite">
+<!-- =========================================================
+     FREE BAR
+========================================================= -->
+
+<div class="top-offer-bar free-bar" aria-live="polite">
   <div class="top-offer-content">
-    <span>
-      <strong>Descuento exclusivo solo hoy</strong>
-      <span class="offer-separator">—</span>
-      {dayNumber} de {currentMonth}
+    <Sparkles size={15} />
+    <span class="free-bar-content">
+      Crea tu Sobre del Amor <strong>gratis</strong>
     </span>
   </div>
 </div>
@@ -187,7 +236,11 @@
         {#if currentStep === 0}
           <StepOrder onNext={nextStep} />
         {:else if currentStep === 1}
-          <StepCustomer onNext={nextStep} />
+          <StepCustomer
+            onNext={() => {
+              goto("/cliente/login");
+            }}
+          />
         {/if}
       </div>
     </div>
@@ -210,7 +263,7 @@
   }
 
   .top-offer-content {
-    min-height: 36px;
+    min-height: 40px;
 
     display: flex;
     align-items: center;
@@ -218,14 +271,16 @@
 
     padding: 6px 16px;
 
-    font-size: 0.76rem;
+    gap: 10px;
+
+    font-size: 0.9rem;
     font-weight: 500;
     line-height: 1.3;
     text-align: center;
   }
 
   .top-offer-content strong {
-    font-weight: 800;
+    font-weight: 900;
   }
 
   .offer-separator {
@@ -235,11 +290,10 @@
 
   @media (max-width: 600px) {
     .top-offer-content {
-      min-height: 34px;
+      min-height: 33px;
+      padding: 6px 9px;
 
-      padding: 6px 10px;
-
-      font-size: 0.68rem;
+      font-size: 0.75rem;
     }
 
     .offer-separator {

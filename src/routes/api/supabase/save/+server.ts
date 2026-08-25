@@ -28,18 +28,10 @@ function createSlug() {
 }
 
 export const POST: RequestHandler = async ({ request }) => {
-  console.log("===== SAVE ENVELOPE =====");
-  console.log("content-type:", request.headers.get("content-type"));
-  console.log("content-length:", request.headers.get("content-length"));
-
   let body: EnvelopePayload | null = null;
 
   try {
     const raw = await request.text();
-
-    console.log("raw body length:", raw.length);
-    console.log("raw body preview:", raw.slice(0, 300));
-
     if (!raw) {
       return new Response(
         JSON.stringify({

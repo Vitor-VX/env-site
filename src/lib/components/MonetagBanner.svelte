@@ -17,7 +17,7 @@
                 .pop()
                 .appendChild(document.createElement("script")),
         );
-    </script>
+    </script> 
 </head>
 
 <!-- <div class={`monetag-slot ${className}`} bind:this={adHost} aria-label={label}>

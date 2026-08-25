@@ -620,26 +620,6 @@
     </div>
 
     <main class="letter-viewer">
-        {#if showContribution}
-            <aside class="contribution-panel" aria-label="Contribución voluntaria">
-                <button type="button" class="contribution-close" on:click={dismissContribution} aria-label="Cerrar">×</button>
-                <span class="contribution-kicker">Tu acceso ya está liberado</span>
-                <h2>Ayúdanos a llevar el amor más lejos</h2>
-                <p>
-                    Este sobre es gratuito. Si te gustó la experiencia, una contribución voluntaria de US$ 3,90 ayuda a mantener el proyecto.
-                </p>
-                <video class="contribution-video" controls playsinline preload="metadata">
-                    <source src="/contribution-video.mp4" type="video/mp4" />
-                    <track kind="captions" srclang="es" label="Español" />
-                    Tu navegador no puede reproducir este video.
-                </video>
-                {#if contributionUrl}
-                    <a class="contribution-button" href={contributionUrl} target="_blank" rel="noreferrer">Contribuir US$ 3,90</a>
-                {:else}
-                    <span class="contribution-placeholder">Configura PUBLIC_CONTRIBUTION_URL para activar el botón.</span>
-                {/if}
-            </aside>
-        {/if}
         <MonetagBanner className="envelope-ad" />
         {#if !isOpen}
             <!-- =========================

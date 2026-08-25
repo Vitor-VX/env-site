@@ -16,7 +16,7 @@
     ChevronRight,
     MessageCircleHeart,
     PlayCircle,
-    Unlock,
+    ExternalLink,
     Gift,
     CircleCheck,
     LoaderCircle,
@@ -40,41 +40,32 @@
   ========================================================= */
 
   const DRAFT_STORAGE_KEY = "envelope-do-amor-draft";
+  const TOTAL_UNLOCKS = 3;
 
   /*
-   * YANDEX REWARDED
+   * MONETAG DIRECT LINK
    *
-   * A Yandex exige um bloco Rewarded separado para Desktop
-   * e outro para Mobile/Touch.
-   *
-   * Depois de criar os dois blocos no painel da Yandex,
-   * substitua os IDs abaixo pelos seus IDs reais.
-   *
+   * Cole aqui o Direct Link REAL gerado no painel da Monetag.
    * Exemplo:
-   * R-A-123456-10 = desktop
-   * R-A-123456-11 = mobile
+   * https://seu-smartlink.monetag.com/...
+   *
+   * O In-Page Push NÃO é carregado neste componente porque você
+   * já informou que ele está instalado globalmente no HTML do site.
    */
-  const YANDEX_REWARDED_DESKTOP_BLOCK_ID = "R-A-SEU_ID-DESKTOP";
-  const YANDEX_REWARDED_TOUCH_BLOCK_ID = "R-A-SEU_ID-MOBILE";
-
-  const YANDEX_LOADER_SRC = "https://yandex.ru/ads/system/context.js";
-
-  const TOTAL_UNLOCKS = 6;
+  const MONETAG_DIRECT_LINK = "https://omg10.com/4/11640191";
 
   /*
-   * unlockStage:
+   * FLUXO
    *
-   * 0 = nada desbloqueado
-   * 1 = título
-   * 2 = fotos
-   * 3 = mensagem
-   * 4 = contador
-   * 5 = música
-   * 6 = anúncio final concluído / gerar link
+   * 0 = nenhum grupo liberado
+   * 1 = título + fotos liberados
+   * 2 = mensagem + contador liberados
+   * 3 = música + criação liberadas
+   *
+   * O clique no botão abre o Direct Link em uma nova aba e libera
+   * imediatamente o próximo grupo na página atual.
    */
-
   let unlockStage = 0;
-
   let unlockBusy = false;
   let unlockError = "";
 
@@ -175,25 +166,21 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
      STORE
   ========================================================= */
 
-  $: ({
-    selectedProduct,
-    people,
-    totalAmount,
-    selectedExtras,
-  } = $checkoutStore);
+  $: ({ selectedProduct, people, totalAmount, selectedExtras } =
+    $checkoutStore);
 
   /* =========================================================
      ESTADOS DERIVADOS
   ========================================================= */
 
   $: titleUnlocked = unlockStage >= 1;
-  $: photosUnlocked = unlockStage >= 2;
-  $: messageUnlocked = unlockStage >= 3;
-  $: timerUnlocked = unlockStage >= 4;
-  $: musicUnlocked = unlockStage >= 5;
+  $: photosUnlocked = unlockStage >= 1;
+  $: messageUnlocked = unlockStage >= 2;
+  $: timerUnlocked = unlockStage >= 2;
+  $: musicUnlocked = unlockStage >= 3;
+  $: creationUnlocked = unlockStage >= 3;
 
-  $: unlockProgress =
-    Math.min(unlockStage, TOTAL_UNLOCKS) / TOTAL_UNLOCKS;
+  $: unlockProgress = Math.min(unlockStage, TOTAL_UNLOCKS) / TOTAL_UNLOCKS;
 
   /* =========================================================
      HELPERS
@@ -224,22 +211,14 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
       const reader = new FileReader();
 
       reader.onload = (event) => {
-        const currentPhotos = [
-          ...(people[0]?.photos || [null, null, null]),
-        ];
+        const currentPhotos = [...(people[0]?.photos || [null, null, null])];
 
-        currentPhotos[index] =
-          event.target?.result as string;
+        currentPhotos[index] = event.target?.result as string;
 
-        handleDataUpdate(
-          "photos",
-          currentPhotos,
-        );
+        handleDataUpdate("photos", currentPhotos);
       };
 
-      reader.readAsDataURL(
-        target.files[0],
-      );
+      reader.readAsDataURL(target.files[0]);
     }
   }
 
@@ -248,20 +227,11 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
       return;
     }
 
-    const currentPhotos = [
-      ...(people[0]?.photos || [
-        null,
-        null,
-        null,
-      ]),
-    ];
+    const currentPhotos = [...(people[0]?.photos || [null, null, null])];
 
     currentPhotos[index] = "";
 
-    handleDataUpdate(
-      "photos",
-      currentPhotos,
-    );
+    handleDataUpdate("photos", currentPhotos);
   }
 
   function onlyNumbers(value: string) {
@@ -269,308 +239,49 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
   }
 
   /* =========================================================
-     YANDEX REWARDED ADS
+     MONETAG DIRECT LINK
   ========================================================= */
 
-  type YandexPlatform = "desktop" | "touch";
-
-  type YandexAdvManager = {
-    render: (config: {
-      blockId: string;
-      type: "rewarded";
-      platform: YandexPlatform;
-      statId?: number;
-      onRewarded: (isRewarded: boolean) => void;
-      onError?: (data: unknown) => void;
-    }) => void;
-    getPlatform?: () => string;
-  };
-
-  type YandexWindow = Window & {
-    yaContextCb?: Array<() => void>;
-    Ya?: {
-      Context?: {
-        AdvManager?: YandexAdvManager;
-      };
-    };
-  };
-
-  function getYandexWindow() {
-    return window as YandexWindow;
+  function isDirectLinkConfigured() {
+    return (
+      MONETAG_DIRECT_LINK.startsWith("https://") &&
+      !MONETAG_DIRECT_LINK.includes("COLE_SEU_DIRECT_LINK")
+    );
   }
 
-  function ensureYandexLoader(): Promise<void> {
-    return new Promise((resolve, reject) => {
-      if (typeof window === "undefined") {
-        reject(new Error("Yandex Ads solo puede cargarse en el navegador."));
-        return;
-      }
+  function unlockWithDirectLink(stage: number, event?: MouseEvent) {
+    if (unlockBusy) return;
 
-      const yandexWindow = getYandexWindow();
-
-      yandexWindow.yaContextCb = yandexWindow.yaContextCb || [];
-
-      if (yandexWindow.Ya?.Context?.AdvManager) {
-        resolve();
-        return;
-      }
-
-      const existingScript = document.querySelector<HTMLScriptElement>(
-        `script[src="${YANDEX_LOADER_SRC}"]`,
-      );
-
-      if (existingScript) {
-        const timeout = window.setTimeout(() => {
-          if (yandexWindow.Ya?.Context?.AdvManager) {
-            resolve();
-          } else {
-            reject(
-              new Error(
-                "La publicidad todavía no está lista. Inténtalo nuevamente.",
-              ),
-            );
-          }
-        }, 5000);
-
-        existingScript.addEventListener(
-          "load",
-          () => {
-            window.clearTimeout(timeout);
-            resolve();
-          },
-          { once: true },
-        );
-
-        existingScript.addEventListener(
-          "error",
-          () => {
-            window.clearTimeout(timeout);
-            reject(new Error("No pudimos cargar Yandex Ads."));
-          },
-          { once: true },
-        );
-
-        return;
-      }
-
-      const script = document.createElement("script");
-
-      script.src = YANDEX_LOADER_SRC;
-      script.async = true;
-      script.dataset.yandexAdsLoader = "true";
-
-      script.onload = () => resolve();
-
-      script.onerror = () =>
-        reject(
-          new Error(
-            "No pudimos cargar el sistema de anuncios. Comprueba tu conexión e inténtalo nuevamente.",
-          ),
-        );
-
-      document.head.appendChild(script);
-    });
-  }
-
-  function getRewardedPlacementStatId(placement: string) {
-    const statIds: Record<string, number> = {
-      unlock_title: 101,
-      unlock_photos: 102,
-      unlock_message: 103,
-      unlock_timer: 104,
-      unlock_music: 105,
-      generate_envelope: 106,
-    };
-
-    return statIds[placement] ?? 199;
-  }
-
-  function getYandexPlatformAndBlock(): {
-    platform: YandexPlatform;
-    blockId: string;
-  } {
-    const yandexWindow = getYandexWindow();
-
-    const detectedPlatform =
-      yandexWindow.Ya?.Context?.AdvManager?.getPlatform?.();
-
-    /*
-     * A documentação da Yandex usa:
-     * - "desktop" para desktop
-     * - "touch" para mobile
-     *
-     * Se getPlatform() ainda não estiver disponível,
-     * usamos largura + touch como fallback.
-     */
-    const isDesktop =
-      detectedPlatform === "desktop" ||
-      (!detectedPlatform &&
-        window.matchMedia("(min-width: 769px)").matches &&
-        navigator.maxTouchPoints === 0);
-
-    if (isDesktop) {
-      return {
-        platform: "desktop",
-        blockId: YANDEX_REWARDED_DESKTOP_BLOCK_ID,
-      };
-    }
-
-    return {
-      platform: "touch",
-      blockId: YANDEX_REWARDED_TOUCH_BLOCK_ID,
-    };
-  }
-
-  async function showRewardedAd(placement: string): Promise<void> {
-    await ensureYandexLoader();
-
-    const yandexWindow = getYandexWindow();
-
-    if (!yandexWindow.yaContextCb) {
-      yandexWindow.yaContextCb = [];
-    }
-
-    return new Promise((resolve, reject) => {
-      let settled = false;
-
-      const finishResolve = () => {
-        if (settled) return;
-        settled = true;
-        resolve();
-      };
-
-      const finishReject = (message: string) => {
-        if (settled) return;
-        settled = true;
-        reject(new Error(message));
-      };
-
-      yandexWindow.yaContextCb!.push(() => {
-        try {
-          const manager =
-            yandexWindow.Ya?.Context?.AdvManager;
-
-          if (!manager) {
-            finishReject(
-              "Yandex Ads todavía no está disponible. Inténtalo nuevamente.",
-            );
-            return;
-          }
-
-          const { platform, blockId } =
-            getYandexPlatformAndBlock();
-
-          if (
-            !blockId ||
-            blockId.includes("SEU_ID")
-          ) {
-            finishReject(
-              "Configura los IDs Rewarded de Yandex antes de publicar.",
-            );
-            return;
-          }
-
-          manager.render({
-            blockId,
-            type: "rewarded",
-            platform,
-            statId: getRewardedPlacementStatId(placement),
-
-            /*
-             * Este callback es el punto crítico:
-             * SOMENTE liberamos a etapa quando a Yandex
-             * informa isRewarded === true.
-             */
-            onRewarded: (isRewarded: boolean) => {
-              if (isRewarded) {
-                finishResolve();
-              } else {
-                finishReject(
-                  "Debes completar el anuncio para desbloquear esta etapa.",
-                );
-              }
-            },
-
-            onError: (data: unknown) => {
-              console.error("Yandex rewarded error:", data);
-
-              finishReject(
-                "No encontramos un anuncio disponible ahora. Inténtalo nuevamente en unos segundos.",
-              );
-            },
-          });
-        } catch (error) {
-          console.error("Yandex rewarded render error:", error);
-
-          finishReject(
-            error instanceof Error
-              ? error.message
-              : "No pudimos mostrar el anuncio.",
-          );
-        }
-      });
-    });
-  }
-
-  /*
-   * Não existe preload manual necessário neste fluxo.
-   * O loader da Yandex é carregado uma vez e cada anúncio
-   * é solicitado somente após uma ação explícita do usuário.
-   */
-
-  /*
-   * Mostra anúncio + somente depois
-   * desbloqueia a próxima etapa.
-   */
-  async function unlockNextStage(
-    expectedStage: number,
-    placement: string,
-  ) {
-    if (unlockBusy) {
+    if (stage !== unlockStage + 1) {
+      unlockError = "Completa primero el paso anterior.";
       return;
     }
 
-    /*
-     * Impede clique em etapas fora de ordem.
-     */
-    if (
-      unlockStage !==
-      expectedStage - 1
-    ) {
+    if (!isDirectLinkConfigured()) {
+      event?.preventDefault();
+      unlockError =
+        "Configura tu Direct Link de Monetag antes de publicar esta página.";
       return;
     }
 
-    unlockBusy = true;
     unlockError = "";
 
-    try {
-      await showRewardedAd(
-        placement,
-      );
+    /*
+     * IMPORTANTE:
+     * A navegação patrocinada é feita pelo href do próprio <a>,
+     * não por window.open(). Isso mantém o clique como uma ação
+     * direta do usuário e reduz bloqueios de popup no navegador.
+     *
+     * Aqui apenas registramos e liberamos a próxima seção da
+     * página atual. Não tentamos detectar clique/conversão no anúncio.
+     */
+    unlockStage = stage;
+    saveDraftToLocalStorage();
 
-      unlockStage =
-        expectedStage;
-
-      saveDraftToLocalStorage();
-
-      track("ad_unlock", {
-        provider: "yandex",
-        stage: expectedStage,
-        placement,
-      });
-    } catch (error) {
-      console.error(
-        "Yandex rewarded error:",
-        error,
-      );
-
-      unlockError =
-        error instanceof Error
-          ? error.message
-          : "No pudimos mostrar el anuncio. Inténtalo nuevamente.";
-    } finally {
-      unlockBusy = false;
-    }
+    track("sponsored_unlock", {
+      provider: "monetag_direct_link",
+      stage,
+    });
   }
 
   /* =========================================================
@@ -582,14 +293,12 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
       return;
     }
 
-    const query =
-      youtubeQuery.trim();
+    const query = youtubeQuery.trim();
 
     if (!query) {
       youtubeResults = [];
 
-      youtubeError =
-        "Escribe el nombre de una canción para buscar.";
+      youtubeError = "Escribe el nombre de una canción para buscar.";
 
       return;
     }
@@ -599,35 +308,24 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     youtubeError = "";
 
     try {
-      const response =
-        await fetch(
-          `/api/youtube/search?q=${encodeURIComponent(
-            query,
-          )}`,
-        );
+      const response = await fetch(
+        `/api/youtube/search?q=${encodeURIComponent(query)}`,
+      );
 
-      const data =
-        await response.json();
+      const data = await response.json();
 
       if (!response.ok) {
         throw new Error(
-          data?.error ||
-            "No pudimos buscar canciones en YouTube.",
+          data?.error || "No pudimos buscar canciones en YouTube.",
         );
       }
 
-      youtubeResults = (
-        data.items || []
-      ).map((item: any) => ({
+      youtubeResults = (data.items || []).map((item: any) => ({
         id: item.id || "",
 
-        title:
-          item.title ||
-          "Canción sin título",
+        title: item.title || "Canción sin título",
 
-        channel:
-          item.channel ||
-          "YouTube",
+        channel: item.channel || "YouTube",
 
         thumbnail:
           item.thumbnail ||
@@ -636,11 +334,8 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
         url: item.url || "",
       }));
 
-      if (
-        !youtubeResults.length
-      ) {
-        youtubeError =
-          "No encontramos ninguna canción con esa búsqueda.";
+      if (!youtubeResults.length) {
+        youtubeError = "No encontramos ninguna canción con esa búsqueda.";
       }
     } catch (error) {
       youtubeError =
@@ -654,29 +349,20 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     }
   }
 
-  function selectYoutubeMusic(
-    video: {
-      id: string;
-      title: string;
-      url: string;
-    },
-  ) {
+  function selectYoutubeMusic(video: {
+    id: string;
+    title: string;
+    url: string;
+  }) {
     if (!musicUnlocked) {
       return;
     }
 
-    handleDataUpdate(
-      "musicUrl",
-      video.url,
-    );
+    handleDataUpdate("musicUrl", video.url);
 
-    handleDataUpdate(
-      "musicName",
-      video.title,
-    );
+    handleDataUpdate("musicName", video.title);
 
-    youtubeQuery =
-      video.title;
+    youtubeQuery = video.title;
 
     youtubeResults = [];
 
@@ -688,27 +374,19 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
   ========================================================= */
 
   function saveDraftToLocalStorage() {
-    if (
-      typeof window ===
-      "undefined"
-    ) {
+    if (typeof window === "undefined") {
       return;
     }
 
     const payload = {
-      selectedProductId:
-        selectedProduct?.id ??
-        null,
+      selectedProductId: selectedProduct?.id ?? null,
 
       selectedProductHotmartCheckoutId:
-        selectedProduct?.hotmartCheckoutUrl ??
-        null,
+        selectedProduct?.hotmartCheckoutUrl ?? null,
 
-      person:
-        people[0] ?? null,
+      person: people[0] ?? null,
 
-      extras:
-        selectedExtras,
+      extras: selectedExtras,
 
       totalAmount,
 
@@ -716,46 +394,30 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
       unlockStage,
 
-      savedAt:
-        new Date().toISOString(),
+      savedAt: new Date().toISOString(),
     };
 
-    localStorage.setItem(
-      DRAFT_STORAGE_KEY,
-      JSON.stringify(payload),
-    );
+    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(payload));
   }
 
   function restoreDraftFromLocalStorage() {
-    if (
-      typeof window ===
-      "undefined"
-    ) {
+    if (typeof window === "undefined") {
       return;
     }
 
-    const raw =
-      localStorage.getItem(
-        DRAFT_STORAGE_KEY,
-      );
+    const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
 
     if (!raw) {
       return;
     }
 
     try {
-      const draft =
-        JSON.parse(raw);
+      const draft = JSON.parse(raw);
 
-      if (
-        draft.selectedProductId
-      ) {
-        const product =
-          products.find(
-            (item) =>
-              item.id ===
-              draft.selectedProductId,
-          );
+      if (draft.selectedProductId) {
+        const product = products.find(
+          (item) => item.id === draft.selectedProductId,
+        );
 
         if (product) {
           selectProduct(product);
@@ -763,89 +425,46 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
       }
 
       if (draft.person) {
-        updatePersonData(
-          0,
-          draft.person,
-        );
+        updatePersonData(0, draft.person);
       }
 
-      if (
-        draft.customerData
-      ) {
+      if (draft.customerData) {
         customerData = {
           ...customerData,
           ...draft.customerData,
         };
       }
 
-      if (
-        typeof draft.unlockStage ===
-        "number"
-      ) {
-        unlockStage = Math.min(
-          Math.max(
-            draft.unlockStage,
-            0,
-          ),
-          5,
-        );
+      if (typeof draft.unlockStage === "number") {
+        unlockStage = Math.min(Math.max(draft.unlockStage, 0), 3);
       }
 
-      if (
-        Array.isArray(
-          draft.extras,
-        )
-      ) {
-        checkoutStore.update(
-          (state) => ({
-            ...state,
+      if (Array.isArray(draft.extras)) {
+        checkoutStore.update((state) => ({
+          ...state,
 
-            selectedExtras:
-              state.selectedExtras.map(
-                (extra) => {
-                  const saved =
-                    draft.extras.find(
-                      (
-                        item: any,
-                      ) =>
-                        item.id ===
-                        extra.id,
-                    );
+          selectedExtras: state.selectedExtras.map((extra) => {
+            const saved = draft.extras.find(
+              (item: any) => item.id === extra.id,
+            );
 
-                  return saved
-                    ? {
-                        ...extra,
+            return saved
+              ? {
+                  ...extra,
 
-                        selected:
-                          Boolean(
-                            saved.selected,
-                          ),
-                      }
-                    : extra;
-                },
-              ),
+                  selected: Boolean(saved.selected),
+                }
+              : extra;
           }),
-        );
+        }));
       }
     } catch (error) {
-      console.error(
-        "No se pudo restaurar el borrador:",
-        error,
-      );
+      console.error("No se pudo restaurar el borrador:", error);
     }
   }
 
   onMount(() => {
     restoreDraftFromLocalStorage();
-
-    /*
-     * Carrega somente a biblioteca da Yandex.
-     * O Rewarded em si continua sendo chamado
-     * apenas quando o usuário toca em "Ver anuncio".
-     */
-    ensureYandexLoader().catch((error) => {
-      console.warn("Yandex Ads loader:", error);
-    });
   });
 
   $: if (
@@ -863,40 +482,23 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
      SUPABASE
   ========================================================= */
 
-  async function saveEnvelopeToSupabase(
-    payload: Record<
-      string,
-      unknown
-    >,
-  ) {
-    const response =
-      await fetch(
-        "/api/supabase/save",
-        {
-          method: "POST",
+  async function saveEnvelopeToSupabase(payload: Record<string, unknown>) {
+    const response = await fetch("/api/supabase/save", {
+      method: "POST",
 
-          headers: {
-            "Content-Type":
-              "application/json",
+      headers: {
+        "Content-Type": "application/json",
 
-            Accept:
-              "application/json",
-          },
+        Accept: "application/json",
+      },
 
-          body: JSON.stringify(
-            payload,
-          ),
-        },
-      );
+      body: JSON.stringify(payload),
+    });
 
-    const data =
-      await response.json();
+    const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(
-        data?.error ||
-          "No se pudo guardar el sobre.",
-      );
+      throw new Error(data?.error || "No se pudo guardar el sobre.");
     }
 
     return data;
@@ -907,106 +509,64 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
   ========================================================= */
 
   function validateEnvelope() {
-    const p =
-      people[0];
+    const p = people[0];
 
     if (!p?.title?.trim()) {
-      alert(
-        "Escribe el título de tu sorpresa.",
-      );
+      alert("Escribe el título de tu sorpresa.");
 
       return false;
     }
 
-    const photos =
-      Array.isArray(p?.photos)
-        ? p.photos.filter(Boolean)
-        : [];
+    const photos = Array.isArray(p?.photos) ? p.photos.filter(Boolean) : [];
 
     if (!photos.length) {
-      alert(
-        "Añade al menos una foto especial.",
-      );
+      alert("Añade al menos una foto especial.");
 
       return false;
     }
 
-    if (
-      !p?.message?.trim()
-    ) {
-      alert(
-        "Escribe tu mensaje romántico.",
-      );
+    if (!p?.message?.trim()) {
+      alert("Escribe tu mensaje romántico.");
 
       return false;
     }
 
-    if (
-      !p?.sender?.trim()
-    ) {
-      alert(
-        "Escribe cómo quieres firmar tu mensaje.",
-      );
+    if (!p?.sender?.trim()) {
+      alert("Escribe cómo quieres firmar tu mensaje.");
 
       return false;
     }
 
-    if (
-      !customerData.email.trim()
-    ) {
-      alert(
-        "Ingresa el correo que utilizarás para acceder a tu sobre.",
-      );
+    if (!customerData.email.trim()) {
+      alert("Ingresa el correo que utilizarás para acceder a tu sobre.");
 
       return false;
     }
 
-    if (
-      p?.showTimer &&
-      !p?.startDate
-    ) {
-      alert(
-        "Selecciona la fecha de inicio de vuestra relación.",
-      );
+    if (p?.showTimer && !p?.startDate) {
+      alert("Selecciona la fecha de inicio de vuestra relación.");
 
       return false;
     }
 
     if (p?.hasMusic) {
-      if (
-        !p.musicUrl ||
-        p.musicUrl.trim() === ""
-      ) {
-        alert(
-          "Selecciona una canción o ingresa un enlace de YouTube.",
-        );
+      if (!p.musicUrl || p.musicUrl.trim() === "") {
+        alert("Selecciona una canción o ingresa un enlace de YouTube.");
+
+        return false;
+      }
+
+      if (!p.musicUrl.startsWith("https://")) {
+        alert("Ingresa un enlace válido de YouTube.");
 
         return false;
       }
 
       if (
-        !p.musicUrl.startsWith(
-          "https://",
-        )
+        !p.musicUrl.includes("youtube.com") &&
+        !p.musicUrl.includes("youtu.be")
       ) {
-        alert(
-          "Ingresa un enlace válido de YouTube.",
-        );
-
-        return false;
-      }
-
-      if (
-        !p.musicUrl.includes(
-          "youtube.com",
-        ) &&
-        !p.musicUrl.includes(
-          "youtu.be",
-        )
-      ) {
-        alert(
-          "El enlace debe pertenecer a YouTube.",
-        );
+        alert("El enlace debe pertenecer a YouTube.");
 
         return false;
       }
@@ -1016,27 +576,17 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
   }
 
   /* =========================================================
-     ANÚNCIO FINAL + GERAÇÃO
+     GERAÇÃO
   ========================================================= */
 
   async function handleGenerateClick() {
-    if (unlockBusy) {
+    if (unlockBusy) return;
+
+    if (!creationUnlocked) {
+      unlockError = "Completa los tres pasos antes de generar tu regalo.";
       return;
     }
 
-    if (unlockStage < 5) {
-      unlockError =
-        "Completa todos los desbloqueos antes de generar tu regalo.";
-
-      return;
-    }
-
-    /*
-     * Valida ANTES do anúncio final.
-     *
-     * Assim a pessoa não assiste o anúncio
-     * e depois descobre que esqueceu um campo.
-     */
     if (!validateEnvelope()) {
       return;
     }
@@ -1045,23 +595,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     unlockError = "";
 
     try {
-      await showRewardedAd(
-        "generate_envelope",
-      );
-
-      unlockStage = 6;
-
       await handleSubmit();
-    } catch (error) {
-      console.error(
-        "Final rewarded ad error:",
-        error,
-      );
-
-      unlockError =
-        error instanceof Error
-          ? error.message
-          : "No pudimos completar el anuncio. Inténtalo nuevamente.";
     } finally {
       unlockBusy = false;
     }
@@ -1072,134 +606,75 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
   ========================================================= */
 
   async function handleSubmit() {
-    const p =
-      people[0];
+    const p = people[0];
 
     const payload = {
       hotmart_checkout_id:
-        selectedProduct?.hotmartCheckoutUrl ||
-        selectedProduct?.id ||
-        null,
+        selectedProduct?.hotmartCheckoutUrl || selectedProduct?.id || null,
 
-      plan_id:
-        selectedProduct?.id ||
-        null,
+      plan_id: selectedProduct?.id || null,
 
-      plan_name:
-        selectedProduct?.name ||
-        "Sobre del Amor",
+      plan_name: selectedProduct?.name || "Sobre del Amor",
 
       /*
        * Agora o produto está sendo
        * monetizado por anúncios.
        */
-      monetization_type:
-        "yandex_rewarded_ads",
+      monetization_type: "monetag_direct_link",
 
-      rewarded_ads_completed:
-        TOTAL_UNLOCKS,
+      direct_link_unlocks_completed: TOTAL_UNLOCKS,
 
       customer: {
-        name:
-          customerData.name.trim() ||
-          null,
+        name: customerData.name.trim() || null,
 
-        email:
-          customerData.email
-            .trim()
-            .toLowerCase(),
+        email: customerData.email.trim().toLowerCase(),
 
-        whatsapp:
-          customerData.whatsapp
-            ? onlyNumbers(
-                customerData.whatsapp,
-              )
-            : null,
+        whatsapp: customerData.whatsapp
+          ? onlyNumbers(customerData.whatsapp)
+          : null,
       },
 
-      title:
-        p?.title || "",
+      title: p?.title || "",
 
-      message:
-        p?.message || "",
+      message: p?.message || "",
 
-      sender:
-        p?.sender || "",
+      sender: p?.sender || "",
 
-      show_timer:
-        Boolean(
-          p?.showTimer,
-        ),
+      show_timer: Boolean(p?.showTimer),
 
-      start_date:
-        p?.startDate || null,
+      start_date: p?.startDate || null,
 
-      has_music:
-        Boolean(
-          p?.hasMusic,
-        ),
+      has_music: Boolean(p?.hasMusic),
 
-      music_name:
-        p?.musicName || null,
+      music_name: p?.musicName || null,
 
-      music_url:
-        p?.musicUrl || null,
+      music_url: p?.musicUrl || null,
 
-      photos:
-        Array.isArray(
-          p?.photos,
-        )
-          ? p.photos.filter(
-              Boolean,
-            )
-          : [],
+      photos: Array.isArray(p?.photos) ? p.photos.filter(Boolean) : [],
 
-      created_at:
-        new Date().toISOString(),
+      created_at: new Date().toISOString(),
     };
 
     track("generate_envelope", {
-      monetization:
-        "yandex_rewarded_ads",
+      monetization: "monetag_direct_link",
 
-      ads_completed:
-        TOTAL_UNLOCKS,
+      direct_link_unlocks_completed: TOTAL_UNLOCKS,
     });
 
     try {
-      const saved =
-        await saveEnvelopeToSupabase(
-          payload,
-        );
+      const saved = await saveEnvelopeToSupabase(payload);
 
-      console.log(
-        "Envelope guardado:",
-        saved,
-      );
+      console.log("Envelope guardado:", saved);
 
       localStorage.setItem(
         "envelope-customer-email",
-        customerData.email
-          .trim()
-          .toLowerCase(),
+        customerData.email.trim().toLowerCase(),
       );
 
-      localStorage.removeItem(
-        DRAFT_STORAGE_KEY,
-      );
+      localStorage.removeItem(DRAFT_STORAGE_KEY);
 
       onNext();
     } catch (error) {
-      /*
-       * Se o backend falhar, voltamos para 5.
-       *
-       * OBS:
-       * Isso significa que a pessoa verá o anúncio
-       * final novamente. Se quiser evitar isso,
-       * persista "finalAdWatched" separadamente.
-       */
-      unlockStage = 5;
-
       console.error(error);
 
       alert(
@@ -1216,17 +691,11 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 ========================================================= -->
 
 <div class="love-bg-decoration">
-  <div class="floating-heart h1">
-    ❤
-  </div>
+  <div class="floating-heart h1">❤</div>
 
-  <div class="floating-heart h2">
-    ❤
-  </div>
+  <div class="floating-heart h2">❤</div>
 
-  <div class="floating-heart h3">
-    ❤
-  </div>
+  <div class="floating-heart h3">❤</div>
 </div>
 
 <!-- =========================================================
@@ -1239,33 +708,21 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
     <div class="section-header">
       <div class="header-icon-box">
-        <Mail
-          size={30}
-          color="white"
-          strokeWidth={1.5}
-        />
+        <Mail size={30} color="white" strokeWidth={1.5} />
 
         <div class="heart-badge">
-          <Heart
-            size={13}
-            fill="white"
-          />
+          <Heart size={13} fill="white" />
         </div>
       </div>
 
       <div class="header-texts">
-        <span class="pre-title">
-          Crea tu regalo gratis
-        </span>
+        <span class="pre-title"> Crea tu regalo gratis </span>
 
-        <h2>
-          Tu Sobre del Amor
-        </h2>
+        <h2>Tu Sobre del Amor</h2>
 
         <p>
-          Personaliza cada parte de tu sorpresa.
-          Solo tienes que ver un anuncio corto para
-          desbloquear cada paso.
+          Personaliza tu sorpresa paso a paso. Algunas etapas incluyen una
+          apertura patrocinada que ayuda a mantener el servicio gratuito.
         </p>
       </div>
     </div>
@@ -1277,9 +734,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     <div class="unlock-progress-card">
       <div class="progress-top">
         <div>
-          <span class="progress-eyebrow">
-            Tu progreso
-          </span>
+          <span class="progress-eyebrow"> Tu progreso </span>
 
           <strong>
             {Math.min(unlockStage, TOTAL_UNLOCKS)}
@@ -1302,69 +757,38 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
       </div>
 
       <div class="progress-steps">
-        <span class:done={titleUnlocked}>
-          Título
-        </span>
+        <span class:done={unlockStage >= 1}> Personalización </span>
 
-        <span class:done={photosUnlocked}>
-          Fotos
-        </span>
+        <span class:done={unlockStage >= 2}> Mensaje </span>
 
-        <span class:done={messageUnlocked}>
-          Mensaje
-        </span>
-
-        <span class:done={timerUnlocked}>
-          Contador
-        </span>
-
-        <span class:done={musicUnlocked}>
-          Música
-        </span>
-
-        <span class:done={unlockStage >= 6}>
-          Crear
-        </span>
+        <span class:done={unlockStage >= 3}> Detalles finales </span>
       </div>
     </div>
 
     {#if unlockError}
-      <div
-        class="global-unlock-error"
-        transition:fade
-      >
+      <div class="global-unlock-error" transition:fade>
         {unlockError}
       </div>
     {/if}
 
     <div class="content-wrapper">
       <div class="form-section">
-
         <!-- =================================================
              1. TÍTULO
         ================================================== -->
 
-        <div
-          class:locked-card={!titleUnlocked}
-          class="glass-card feature-card"
-        >
+        <div class:locked-card={!titleUnlocked} class="glass-card feature-card">
           <div class="feature-heading">
             <div class="feature-icon">
               <Type size={20} />
             </div>
 
             <div>
-              <span class="step-number">
-                Paso 1
-              </span>
+              <span class="step-number"> Paso 1 </span>
 
-              <h3>
-                Título de la sorpresa
-              </h3>
+              <h3>Título de la sorpresa</h3>
 
-              <p>
-                Ponle un título especial a vuestro regalo.
-              </p>
+              <p>Ponle un título especial a vuestro regalo.</p>
             </div>
 
             {#if titleUnlocked}
@@ -1376,10 +800,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
           </div>
 
           {#if titleUnlocked}
-            <div
-              class="feature-content"
-              transition:slide
-            >
+            <div class="feature-content" transition:slide>
               <div class="form-group">
                 <label for="env-title">
                   ¿Cuál será el título de la sorpresa?
@@ -1392,24 +813,37 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                   placeholder="Ej.: Para el amor de mi vida"
                   value={people[0]?.title || ""}
                   on:input={(e) =>
-                    handleDataUpdate(
-                      "title",
-                      e.currentTarget.value,
-                    )}
+                    handleDataUpdate("title", e.currentTarget.value)}
                 />
               </div>
             </div>
           {:else}
-            <UnlockBox
-              title="Desbloquea tu título"
-              description="Mira un anuncio corto y personaliza el título de tu regalo."
-              busy={unlockBusy}
-              onUnlock={() =>
-                unlockNextStage(
-                  1,
-                  "unlock_title",
-                )}
-            />
+            <div class="sponsored-gate">
+              <div class="unlock-box-icon">
+                <ExternalLink size={23} />
+              </div>
+
+              <div class="unlock-box-copy">
+                <span>Paso 1 de 3</span>
+                <strong>Empieza a personalizar tu regalo</strong>
+                <p>
+                  Continúa para liberar el título y las fotos. Se abrirá una
+                  oferta patrocinada en una nueva pestaña.
+                </p>
+              </div>
+
+              <a
+                class="watch-ad-btn"
+                href={MONETAG_DIRECT_LINK}
+                target="_blank"
+                rel="noopener noreferrer sponsored"
+                on:click={(event) => unlockWithDirectLink(1, event)}
+                aria-disabled={!isDirectLinkConfigured()}
+              >
+                <ExternalLink size={16} />
+                Continuar
+              </a>
+            </div>
           {/if}
         </div>
 
@@ -1427,17 +861,11 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
             </div>
 
             <div>
-              <span class="step-number">
-                Paso 2
-              </span>
+              <span class="step-number"> Paso 2 </span>
 
-              <h3>
-                Vuestras fotos
-              </h3>
+              <h3>Vuestras fotos</h3>
 
-              <p>
-                Añade hasta tres recuerdos especiales.
-              </p>
+              <p>Añade hasta tres recuerdos especiales.</p>
             </div>
 
             {#if photosUnlocked}
@@ -1449,28 +877,20 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
           </div>
 
           {#if photosUnlocked}
-            <div
-              class="feature-content"
-              transition:slide
-            >
+            <div class="feature-content" transition:slide>
               <div class="form-group">
-                <label>
-                  Selecciona hasta 3 fotos especiales
-                </label>
+                <label> Selecciona hasta 3 fotos especiales </label>
 
                 <span class="field-help">
-                  Elige recuerdos que representen momentos
-                  importantes de vuestra historia.
+                  Elige recuerdos que representen momentos importantes de
+                  vuestra historia.
                 </span>
 
                 <div class="photo-grid">
                   {#each Array(3) as _, i}
                     <div class="photo-slot">
                       {#if people[0]?.photos?.[i]}
-                        <div
-                          class="photo-preview"
-                          in:fade
-                        >
+                        <div class="photo-preview" in:fade>
                           <img
                             src={people[0].photos[i]}
                             alt={`Foto ${i + 1}`}
@@ -1479,8 +899,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                           <button
                             type="button"
                             class="remove-btn"
-                            on:click={() =>
-                              removePhoto(i)}
+                            on:click={() => removePhoto(i)}
                             aria-label="Eliminar foto"
                           >
                             <Trash2 size={14} />
@@ -1490,22 +909,14 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                         <label class="upload-label">
                           <ImageIcon size={28} />
 
-                          <strong>
-                            Agregar foto
-                          </strong>
+                          <strong> Agregar foto </strong>
 
-                          <span>
-                            JPG, PNG o WEBP
-                          </span>
+                          <span> JPG, PNG o WEBP </span>
 
                           <input
                             type="file"
                             accept="image/*"
-                            on:change={(e) =>
-                              handlePhotoUpload(
-                                i,
-                                e,
-                              )}
+                            on:change={(e) => handlePhotoUpload(i, e)}
                           />
                         </label>
                       {/if}
@@ -1514,19 +925,11 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                 </div>
               </div>
             </div>
-          {:else if unlockStage === 1}
-            <UnlockBox
-              title="Desbloquea tus fotos"
-              description="Mira otro anuncio corto para añadir hasta 3 fotos."
-              busy={unlockBusy}
-              onUnlock={() =>
-                unlockNextStage(
-                  2,
-                  "unlock_photos",
-                )}
-            />
           {:else}
-            <WaitingBox text="Primero desbloquea el título." />
+            <div class="waiting-box">
+              <Lock size={18} />
+              <span>Completa primero el Paso 1.</span>
+            </div>
           {/if}
         </div>
 
@@ -1544,17 +947,11 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
             </div>
 
             <div>
-              <span class="step-number">
-                Paso 3
-              </span>
+              <span class="step-number"> Paso 3 </span>
 
-              <h3>
-                Mensaje romántico
-              </h3>
+              <h3>Mensaje romántico</h3>
 
-              <p>
-                Escribe todo lo que quieres decirle.
-              </p>
+              <p>Escribe todo lo que quieres decirle.</p>
             </div>
 
             {#if messageUnlocked}
@@ -1566,10 +963,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
           </div>
 
           {#if messageUnlocked}
-            <div
-              class="feature-content"
-              transition:slide
-            >
+            <div class="feature-content" transition:slide>
               <div class="form-group">
                 <label for="env-msg">
                   ¿Qué quieres decirle a esa persona especial?
@@ -1582,16 +976,11 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                   placeholder="Escribe aquí todo lo que quieres expresar..."
                   value={people[0]?.message || ""}
                   on:input={(e) =>
-                    handleDataUpdate(
-                      "message",
-                      e.currentTarget.value,
-                    )}
+                    handleDataUpdate("message", e.currentTarget.value)}
                 ></textarea>
 
                 <div class="message-bottom">
-                  <span>
-                    Puedes editarlo cuando quieras.
-                  </span>
+                  <span> Puedes editarlo cuando quieras. </span>
 
                   <span class="message-counter">
                     {(people[0]?.message || "").length}
@@ -1610,13 +999,10 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                     ¿Necesitas inspiración?
                   </span>
 
-                  <h4>
-                    Elige un mensaje para empezar
-                  </h4>
+                  <h4>Elige un mensaje para empezar</h4>
 
                   <p>
-                    Puedes utilizarlo tal como está o
-                    personalizarlo después.
+                    Puedes utilizarlo tal como está o personalizarlo después.
                   </p>
                 </div>
 
@@ -1625,10 +1011,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                     <article class="preset-card">
                       <div class="preset-card-top">
                         <div class="preset-icon">
-                          <Heart
-                            size={15}
-                            fill="currentColor"
-                          />
+                          <Heart size={15} fill="currentColor" />
                         </div>
 
                         <strong>
@@ -1643,10 +1026,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                       <button
                         type="button"
                         class="use-message-btn"
-                        on:click={() =>
-                          usePresetMessage(
-                            preset.text,
-                          )}
+                        on:click={() => usePresetMessage(preset.text)}
                       >
                         <Sparkles size={14} />
 
@@ -1669,26 +1049,42 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                   placeholder="Ej.: Con todo mi amor, María"
                   value={people[0]?.sender || ""}
                   on:input={(e) =>
-                    handleDataUpdate(
-                      "sender",
-                      e.currentTarget.value,
-                    )}
+                    handleDataUpdate("sender", e.currentTarget.value)}
                 />
               </div>
             </div>
-          {:else if unlockStage === 2}
-            <UnlockBox
-              title="Desbloquea tu mensaje"
-              description="Mira un anuncio corto para escribir vuestra carta."
-              busy={unlockBusy}
-              onUnlock={() =>
-                unlockNextStage(
-                  3,
-                  "unlock_message",
-                )}
-            />
+          {:else if unlockStage === 1}
+            <div class="sponsored-gate">
+              <div class="unlock-box-icon">
+                <ExternalLink size={23} />
+              </div>
+
+              <div class="unlock-box-copy">
+                <span>Paso 2 de 3</span>
+                <strong>Continúa con tu mensaje</strong>
+                <p>
+                  Libera el mensaje romántico y el contador. Se abrirá una
+                  oferta patrocinada en una nueva pestaña.
+                </p>
+              </div>
+
+              <a
+                class="watch-ad-btn"
+                href={MONETAG_DIRECT_LINK}
+                target="_blank"
+                rel="noopener noreferrer sponsored"
+                on:click={(event) => unlockWithDirectLink(2, event)}
+                aria-disabled={!isDirectLinkConfigured()}
+              >
+                <ExternalLink size={16} />
+                Continuar
+              </a>
+            </div>
           {:else}
-            <WaitingBox text="Completa primero los pasos anteriores." />
+            <div class="waiting-box">
+              <Lock size={18} />
+              <span>Completa primero el Paso 1.</span>
+            </div>
           {/if}
         </div>
 
@@ -1696,27 +1092,18 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
              4. CONTADOR
         ================================================== -->
 
-        <div
-          class:locked-card={!timerUnlocked}
-          class="glass-card feature-card"
-        >
+        <div class:locked-card={!timerUnlocked} class="glass-card feature-card">
           <div class="feature-heading">
             <div class="feature-icon">
               <Calendar size={20} />
             </div>
 
             <div>
-              <span class="step-number">
-                Paso 4
-              </span>
+              <span class="step-number"> Paso 4 </span>
 
-              <h3>
-                Tiempo juntos
-              </h3>
+              <h3>Tiempo juntos</h3>
 
-              <p>
-                Muestra cuánto tiempo lleva vuestra historia.
-              </p>
+              <p>Muestra cuánto tiempo lleva vuestra historia.</p>
             </div>
 
             {#if timerUnlocked}
@@ -1728,46 +1115,32 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
           </div>
 
           {#if timerUnlocked}
-            <div
-              class="feature-content"
-              transition:slide
-            >
+            <div class="feature-content" transition:slide>
               <div class="extra-option">
                 <label class="custom-check-wrapper">
                   <input
                     type="checkbox"
                     checked={people[0]?.showTimer || false}
                     on:change={(e) =>
-                      handleDataUpdate(
-                        "showTimer",
-                        e.currentTarget.checked,
-                      )}
+                      handleDataUpdate("showTimer", e.currentTarget.checked)}
                   />
 
                   <div class="custom-check-box">
-                    <Check
-                      size={16}
-                      strokeWidth={4}
-                    />
+                    <Check size={16} strokeWidth={4} />
                   </div>
 
                   <div class="text-info">
-                    <strong>
-                      Activar contador de tiempo juntos
-                    </strong>
+                    <strong> Activar contador de tiempo juntos </strong>
 
                     <span>
-                      Mostraremos años, meses, días y tiempo
-                      desde vuestra fecha especial.
+                      Mostraremos años, meses, días y tiempo desde vuestra fecha
+                      especial.
                     </span>
                   </div>
                 </label>
 
                 {#if people[0]?.showTimer}
-                  <div
-                    class="conditional-input"
-                    transition:slide
-                  >
+                  <div class="conditional-input" transition:slide>
                     <label>
                       <Calendar size={16} />
 
@@ -1778,28 +1151,17 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                       type="date"
                       value={people[0]?.startDate || ""}
                       on:change={(e) =>
-                        handleDataUpdate(
-                          "startDate",
-                          e.currentTarget.value,
-                        )}
+                        handleDataUpdate("startDate", e.currentTarget.value)}
                     />
                   </div>
                 {/if}
               </div>
             </div>
-          {:else if unlockStage === 3}
-            <UnlockBox
-              title="Desbloquea vuestro contador"
-              description="Mira un anuncio corto para añadir el contador de tiempo juntos."
-              busy={unlockBusy}
-              onUnlock={() =>
-                unlockNextStage(
-                  4,
-                  "unlock_timer",
-                )}
-            />
           {:else}
-            <WaitingBox text="Completa primero los pasos anteriores." />
+            <div class="waiting-box">
+              <Lock size={18} />
+              <span>Completa primero el Paso 2.</span>
+            </div>
           {/if}
         </div>
 
@@ -1807,27 +1169,18 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
              5. MÚSICA
         ================================================== -->
 
-        <div
-          class:locked-card={!musicUnlocked}
-          class="glass-card feature-card"
-        >
+        <div class:locked-card={!musicUnlocked} class="glass-card feature-card">
           <div class="feature-heading">
             <div class="feature-icon">
               <Music size={20} />
             </div>
 
             <div>
-              <span class="step-number">
-                Paso 5
-              </span>
+              <span class="step-number"> Paso 5 </span>
 
-              <h3>
-                Vuestra canción
-              </h3>
+              <h3>Vuestra canción</h3>
 
-              <p>
-                Haz que vuestra canción suene al abrir el regalo.
-              </p>
+              <p>Haz que vuestra canción suene al abrir el regalo.</p>
             </div>
 
             {#if musicUnlocked}
@@ -1839,46 +1192,32 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
           </div>
 
           {#if musicUnlocked}
-            <div
-              class="feature-content"
-              transition:slide
-            >
+            <div class="feature-content" transition:slide>
               <div class="extra-option">
                 <label class="custom-check-wrapper">
                   <input
                     type="checkbox"
                     checked={people[0]?.hasMusic || false}
                     on:change={(e) =>
-                      handleDataUpdate(
-                        "hasMusic",
-                        e.currentTarget.checked,
-                      )}
+                      handleDataUpdate("hasMusic", e.currentTarget.checked)}
                   />
 
                   <div class="custom-check-box">
-                    <Check
-                      size={16}
-                      strokeWidth={4}
-                    />
+                    <Check size={16} strokeWidth={4} />
                   </div>
 
                   <div class="text-info">
-                    <strong>
-                      Añadir nuestra canción especial
-                    </strong>
+                    <strong> Añadir nuestra canción especial </strong>
 
                     <span>
-                      Busca una canción de YouTube para
-                      acompañar vuestra sorpresa.
+                      Busca una canción de YouTube para acompañar vuestra
+                      sorpresa.
                     </span>
                   </div>
                 </label>
 
                 {#if people[0]?.hasMusic}
-                  <div
-                    class="conditional-input"
-                    transition:slide
-                  >
+                  <div class="conditional-input" transition:slide>
                     <label>
                       <Music size={16} />
 
@@ -1890,21 +1229,14 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                       placeholder="Ej.: Nuestra canción"
                       value={people[0]?.musicName || ""}
                       on:input={(e) => {
-                        youtubeQuery =
-                          e.currentTarget.value;
+                        youtubeQuery = e.currentTarget.value;
 
-                        handleDataUpdate(
-                          "musicName",
-                          e.currentTarget.value,
-                        );
+                        handleDataUpdate("musicName", e.currentTarget.value);
                       }}
                     />
                   </div>
 
-                  <div
-                    class="conditional-input"
-                    transition:slide
-                  >
+                  <div class="conditional-input" transition:slide>
                     <label>
                       <Youtube size={16} />
 
@@ -1912,8 +1244,8 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                     </label>
 
                     <p class="conditional-description">
-                      Escribe el nombre de la canción
-                      y selecciona el resultado correcto.
+                      Escribe el nombre de la canción y selecciona el resultado
+                      correcto.
                     </p>
 
                     <div class="youtube-search-row">
@@ -1937,10 +1269,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                         disabled={isSearchingMusic}
                       >
                         {#if isSearchingMusic}
-                          <LoaderCircle
-                            size={16}
-                            class="spin"
-                          />
+                          <LoaderCircle size={16} class="spin" />
 
                           Buscando...
                         {:else}
@@ -1963,15 +1292,9 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                           <button
                             type="button"
                             class="youtube-result"
-                            on:click={() =>
-                              selectYoutubeMusic(
-                                video,
-                              )}
+                            on:click={() => selectYoutubeMusic(video)}
                           >
-                            <img
-                              src={video.thumbnail}
-                              alt={video.title}
-                            />
+                            <img src={video.thumbnail} alt={video.title} />
 
                             <div class="youtube-result-copy">
                               <strong>
@@ -1990,10 +1313,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                     {/if}
                   </div>
 
-                  <div
-                    class="conditional-input"
-                    transition:slide
-                  >
+                  <div class="conditional-input" transition:slide>
                     <label>
                       <Youtube size={16} />
 
@@ -2005,33 +1325,49 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                       placeholder="Pega aquí el enlace..."
                       value={people[0]?.musicUrl || ""}
                       on:input={(e) =>
-                        handleDataUpdate(
-                          "musicUrl",
-                          e.currentTarget.value,
-                        )}
+                        handleDataUpdate("musicUrl", e.currentTarget.value)}
                     />
 
                     <span class="field-help small">
-                      Si eliges una canción arriba,
-                      este campo se completa automáticamente.
+                      Si eliges una canción arriba, este campo se completa
+                      automáticamente.
                     </span>
                   </div>
                 {/if}
               </div>
             </div>
-          {:else if unlockStage === 4}
-            <UnlockBox
-              title="Desbloquea vuestra canción"
-              description="Mira un anuncio corto para añadir música a vuestra sorpresa."
-              busy={unlockBusy}
-              onUnlock={() =>
-                unlockNextStage(
-                  5,
-                  "unlock_music",
-                )}
-            />
+          {:else if unlockStage === 2}
+            <div class="sponsored-gate">
+              <div class="unlock-box-icon">
+                <ExternalLink size={23} />
+              </div>
+
+              <div class="unlock-box-copy">
+                <span>Paso 3 de 3</span>
+                <strong>Libera los últimos detalles</strong>
+                <p>
+                  Continúa para liberar la canción y la creación del enlace. Se
+                  abrirá una oferta patrocinada en una nueva pestaña.
+                </p>
+              </div>
+
+              <a
+                class="watch-ad-btn"
+                href={MONETAG_DIRECT_LINK}
+                target="_blank"
+                rel="noopener noreferrer sponsored"
+                on:click={(event) => unlockWithDirectLink(3, event)}
+                aria-disabled={!isDirectLinkConfigured()}
+              >
+                <ExternalLink size={16} />
+                Continuar
+              </a>
+            </div>
           {:else}
-            <WaitingBox text="Completa primero los pasos anteriores." />
+            <div class="waiting-box">
+              <Lock size={18} />
+              <span>Completa primero el Paso 2.</span>
+            </div>
           {/if}
         </div>
 
@@ -2046,34 +1382,21 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
             </div>
 
             <div>
-              <span class="step-number">
-                Tu acceso
-              </span>
+              <span class="step-number"> Tu acceso </span>
 
-              <h3>
-                Correo electrónico
-              </h3>
+              <h3>Correo electrónico</h3>
 
-              <p>
-                Te servirá para encontrar tus sobres más adelante.
-              </p>
+              <p>Te servirá para encontrar tus sobres más adelante.</p>
             </div>
 
-            <span class="free-badge">
-              Sin anuncio
-            </span>
+            <span class="free-badge"> Sin anuncio </span>
           </div>
 
           <div class="form-group customer-email-group">
-            <label for="customer-email">
-              Tu correo electrónico
-            </label>
+            <label for="customer-email"> Tu correo electrónico </label>
 
             <div class="email-input-wrapper">
-              <Mail
-                size={18}
-                class="email-icon"
-              />
+              <Mail size={18} class="email-icon" />
 
               <input
                 id="customer-email"
@@ -2091,30 +1414,23 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
              FINAL
         ================================================== -->
 
-        <div
-          class:ready={musicUnlocked}
-          class="final-card"
-        >
+        <div class:ready={creationUnlocked} class="final-card">
           <div class="final-icon">
             <Gift size={27} />
           </div>
 
           <div class="final-copy">
-            <span>
-              Último paso
-            </span>
+            <span> Último paso </span>
 
-            <h3>
-              Genera tu regalo 💌
-            </h3>
+            <h3>Genera tu regalo 💌</h3>
 
             <p>
-              Mira un último anuncio para crear tu
-              Sobre del Amor y generar tu enlace.
+              Revisa tus datos y crea tu Sobre del Amor. No necesitas abrir
+              ninguna oferta adicional.
             </p>
           </div>
 
-          {#if musicUnlocked}
+          {#if creationUnlocked}
             <button
               type="button"
               class="btn-generate"
@@ -2122,16 +1438,13 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
               disabled={unlockBusy}
             >
               {#if unlockBusy}
-                <LoaderCircle
-                  size={19}
-                  class="spin"
-                />
+                <LoaderCircle size={19} class="spin" />
 
                 Preparando...
               {:else}
                 <PlayCircle size={19} />
 
-                Ver anuncio y generar mi enlace
+                Generar mi enlace
 
                 <ChevronRight size={18} />
               {/if}
@@ -2144,9 +1457,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
             </div>
           {/if}
 
-          <small>
-            No se realizará ningún cobro.
-          </small>
+          <small> No se realizará ningún cobro. </small>
         </div>
       </div>
 
@@ -2159,23 +1470,16 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
           <div class="envelope-edge"></div>
 
           <div class="summary-icon">
-            <Heart
-              size={20}
-              fill="currentColor"
-            />
+            <Heart size={20} fill="currentColor" />
           </div>
 
-          <span class="summary-eyebrow">
-            Tu regalo
-          </span>
+          <span class="summary-eyebrow"> Tu regalo </span>
 
-          <h3>
-            Sobre del Amor
-          </h3>
+          <h3>Sobre del Amor</h3>
 
           <p class="summary-intro">
-            Personaliza tu sorpresa paso a paso.
-            Los anuncios ayudan a mantener el servicio gratuito.
+            Personaliza tu sorpresa paso a paso. Las aperturas patrocinadas
+            ayudan a mantener el servicio completamente gratis.
           </p>
 
           <div class="summary-progress-list">
@@ -2186,9 +1490,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                 <Lock size={14} />
               {/if}
 
-              <span>
-                Título personalizado
-              </span>
+              <span> Título personalizado </span>
             </div>
 
             <div class:complete={photosUnlocked}>
@@ -2198,9 +1500,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                 <Lock size={14} />
               {/if}
 
-              <span>
-                Hasta 3 fotos
-              </span>
+              <span> Hasta 3 fotos </span>
             </div>
 
             <div class:complete={messageUnlocked}>
@@ -2210,9 +1510,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                 <Lock size={14} />
               {/if}
 
-              <span>
-                Mensaje romántico
-              </span>
+              <span> Mensaje romántico </span>
             </div>
 
             <div class:complete={timerUnlocked}>
@@ -2222,9 +1520,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                 <Lock size={14} />
               {/if}
 
-              <span>
-                Contador de tiempo
-              </span>
+              <span> Contador de tiempo </span>
             </div>
 
             <div class:complete={musicUnlocked}>
@@ -2234,9 +1530,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
                 <Lock size={14} />
               {/if}
 
-              <span>
-                Canción especial
-              </span>
+              <span> Canción especial </span>
             </div>
           </div>
 
@@ -2245,25 +1539,21 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
           <div class="free-summary">
             <span>Precio</span>
 
-            <strong>
-              GRATIS
-            </strong>
+            <strong> GRATIS </strong>
           </div>
 
           <div class="ad-supported">
-            <PlayCircle size={15} />
+            <ExternalLink size={15} />
 
-            <span>
-              Financiado con anuncios
-            </span>
+            <span> Servicio financiado con publicidad </span>
           </div>
 
           <div class="summary-note">
             <Sparkles size={15} />
 
             <span>
-              Solo desbloqueas lo que quieres crear.
-              Tu progreso se guarda automáticamente.
+              Tu progreso se guarda automáticamente. Cada paso desbloquea un
+              nuevo grupo de herramientas.
             </span>
           </div>
         </div>
@@ -2271,67 +1561,6 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     </div>
   </div>
 </div>
-
-<!-- =========================================================
-     COMPONENTES LOCAÍS
-========================================================= -->
-<!-- 
-{#await UnlockBox(
-  title: string,
-  description: string,
-  busy: boolean,
-  onUnlock: () => void,
-)}
-  <div class="unlock-box">
-    <div class="unlock-box-icon">
-      <PlayCircle size={23} />
-    </div>
-
-    <div class="unlock-box-copy">
-      <span>
-        Desbloqueo gratuito
-      </span>
-
-      <strong>
-        {title}
-      </strong>
-
-      <p>
-        {description}
-      </p>
-    </div>
-
-    <button
-      type="button"
-      class="watch-ad-btn"
-      on:click={onUnlock}
-      disabled={busy}
-    >
-      {#if busy}
-        <LoaderCircle
-          size={16}
-          class="spin"
-        />
-
-        Cargando...
-      {:else}
-        <PlayCircle size={16} />
-
-        Ver anuncio
-      {/if}
-    </button>
-  </div>
-{/snippet} -->
-<!-- 
-{#snippet WaitingBox(text: string)}
-  <div class="waiting-box">
-    <Lock size={18} />
-
-    <span>
-      {text}
-    </span>
-  </div>
-{/snippet} -->
 
 <style>
   @import url("https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap");
@@ -2362,8 +1591,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
     padding: 46px 0 80px;
 
-    background:
-      radial-gradient(
+    background: radial-gradient(
         circle at 10% 0%,
         rgba(255, 220, 228, 0.4),
         transparent 34%
@@ -2408,9 +1636,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
     opacity: 0.25;
 
-    animation:
-      float-heart 8s
-      infinite ease-in-out;
+    animation: float-heart 8s infinite ease-in-out;
   }
 
   .h1 {
@@ -2435,15 +1661,11 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
   @keyframes float-heart {
     0%,
     100% {
-      transform:
-        translateY(0)
-        rotate(0);
+      transform: translateY(0) rotate(0);
     }
 
     50% {
-      transform:
-        translateY(-22px)
-        rotate(12deg);
+      transform: translateY(-22px) rotate(12deg);
     }
   }
 
@@ -2474,16 +1696,9 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
     border-radius: 20px;
 
-    background:
-      linear-gradient(
-        135deg,
-        #ff5b78,
-        #cb1749
-      );
+    background: linear-gradient(135deg, #ff5b78, #cb1749);
 
-    box-shadow:
-      0 12px 28px
-      rgba(201, 24, 74, 0.2);
+    box-shadow: 0 12px 28px rgba(201, 24, 74, 0.2);
   }
 
   .heart-badge {
@@ -2527,15 +1742,9 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
     color: var(--deep);
 
-    font-family:
-      "Great Vibes",
-      cursive;
+    font-family: "Great Vibes", cursive;
 
-    font-size: clamp(
-      2.7rem,
-      6vw,
-      4rem
-    );
+    font-size: clamp(2.7rem, 6vw, 4rem);
 
     font-weight: 400;
 
@@ -2565,12 +1774,9 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     border: 1px solid #eedde1;
     border-radius: 18px;
 
-    background:
-      rgba(255, 255, 255, 0.88);
+    background: rgba(255, 255, 255, 0.88);
 
-    box-shadow:
-      0 10px 30px
-      rgba(80, 21, 36, 0.04);
+    box-shadow: 0 10px 30px rgba(80, 21, 36, 0.04);
   }
 
   .progress-top {
@@ -2630,15 +1836,9 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
     border-radius: inherit;
 
-    background:
-      linear-gradient(
-        90deg,
-        #ff6680,
-        #c9184a
-      );
+    background: linear-gradient(90deg, #ff6680, #c9184a);
 
-    transition:
-      width 0.4s ease;
+    transition: width 0.4s ease;
   }
 
   .progress-steps {
@@ -2702,17 +1902,13 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     margin-bottom: 17px;
     padding: 25px;
 
-    border: 1px solid
-      rgba(227, 190, 200, 0.7);
+    border: 1px solid rgba(227, 190, 200, 0.7);
 
     border-radius: 21px;
 
-    background:
-      rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.94);
 
-    box-shadow:
-      0 10px 32px
-      rgba(67, 19, 29, 0.035);
+    box-shadow: 0 10px 32px rgba(67, 19, 29, 0.035);
   }
 
   .feature-card {
@@ -2723,8 +1919,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
   }
 
   .feature-card.locked-card {
-    background:
-      rgba(255, 252, 253, 0.86);
+    background: rgba(255, 252, 253, 0.86);
 
     border-color: #eee3e6;
   }
@@ -2823,8 +2018,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     margin-top: 24px;
     padding-top: 22px;
 
-    border-top:
-      1px solid #f2e6e9;
+    border-top: 1px solid #f2e6e9;
   }
 
   /* UNLOCK BOX */
@@ -2847,12 +2041,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     border: 1px solid #eedce1;
     border-radius: 15px;
 
-    background:
-      linear-gradient(
-        135deg,
-        #fff8fa,
-        #fff
-      );
+    background: linear-gradient(135deg, #fff8fa, #fff);
   }
 
   .unlock-box-icon {
@@ -2917,14 +2106,10 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     border: none;
     border-radius: 11px;
 
-    background:
-      linear-gradient(
-        135deg,
-        #f54b6b,
-        #c9184a
-      );
+    background: linear-gradient(135deg, #f54b6b, #c9184a);
 
     color: white;
+    text-decoration: none;
 
     font-family: inherit;
 
@@ -2933,15 +2118,13 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
     cursor: pointer;
 
-    box-shadow:
-      0 7px 17px
-      rgba(201, 24, 74, 0.17);
+    box-shadow: 0 7px 17px rgba(201, 24, 74, 0.17);
   }
 
-  .watch-ad-btn:disabled {
+  .watch-ad-btn:disabled,
+  .watch-ad-btn[aria-disabled="true"] {
     opacity: 0.65;
-
-    cursor: wait;
+    cursor: not-allowed;
   }
 
   .waiting-box {
@@ -3024,9 +2207,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
   textarea:focus {
     border-color: #f05271;
 
-    box-shadow:
-      0 0 0 4px
-      rgba(240, 82, 113, 0.08);
+    box-shadow: 0 0 0 4px rgba(240, 82, 113, 0.08);
   }
 
   input::placeholder,
@@ -3055,11 +2236,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
   .photo-grid {
     display: grid;
 
-    grid-template-columns:
-      repeat(
-        3,
-        minmax(0, 1fr)
-      );
+    grid-template-columns: repeat(3, minmax(0, 1fr));
 
     gap: 10px;
   }
@@ -3071,8 +2248,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
     overflow: hidden;
 
-    border:
-      1.5px dashed #eab7c4;
+    border: 1.5px dashed #eab7c4;
 
     border-radius: 16px;
 
@@ -3147,23 +2323,11 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
     padding: 0;
 
-    border:
-      2px solid rgba(
-        255,
-        255,
-        255,
-        0.8
-      );
+    border: 2px solid rgba(255, 255, 255, 0.8);
 
     border-radius: 50%;
 
-    background:
-      rgba(
-        138,
-        23,
-        53,
-        0.88
-      );
+    background: rgba(138, 23, 53, 0.88);
 
     color: #fff;
 
@@ -3198,8 +2362,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     margin: 4px 0 27px;
     padding-top: 23px;
 
-    border-top:
-      1px solid #f1e3e7;
+    border-top: 1px solid #f1e3e7;
   }
 
   .preset-heading {
@@ -3244,11 +2407,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
   .preset-messages {
     display: grid;
 
-    grid-template-columns:
-      repeat(
-        2,
-        minmax(0, 1fr)
-      );
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 
     gap: 10px;
   }
@@ -3305,9 +2464,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
     color: #866970;
 
-    font-family:
-      "Poppins",
-      sans-serif;
+    font-family: "Poppins", sans-serif;
 
     font-size: 0.62rem;
 
@@ -3364,8 +2521,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
     flex: 0 0 24px;
 
-    border:
-      2px solid #ebc3cd;
+    border: 2px solid #ebc3cd;
 
     border-radius: 7px;
 
@@ -3375,8 +2531,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     transition: 0.2s;
   }
 
-  .custom-check-wrapper input:checked +
-    .custom-check-box {
+  .custom-check-wrapper input:checked + .custom-check-box {
     border-color: var(--love);
 
     background: var(--love);
@@ -3451,14 +2606,10 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     border: none;
     border-radius: 12px;
 
-    background:
-      linear-gradient(
-        135deg,
-        #f54c6c,
-        #c9184a
-      );
+    background: linear-gradient(135deg, #f54c6c, #c9184a);
 
     color: white;
+    text-decoration: none;
 
     font-family: inherit;
 
@@ -3568,8 +2719,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     top: 50%;
     left: 14px;
 
-    transform:
-      translateY(-50%);
+    transform: translateY(-50%);
 
     color: #ae7886;
 
@@ -3591,8 +2741,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     margin-top: 20px;
     padding: 27px 24px;
 
-    border:
-      1px solid #eadde0;
+    border: 1px solid #eadde0;
 
     border-radius: 22px;
 
@@ -3600,20 +2749,13 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
     text-align: center;
 
-    box-shadow:
-      0 14px 36px
-      rgba(66, 20, 31, 0.045);
+    box-shadow: 0 14px 36px rgba(66, 20, 31, 0.045);
   }
 
   .final-card.ready {
     border-color: #efbcc8;
 
-    background:
-      linear-gradient(
-        145deg,
-        #fff,
-        #fff8fa
-      );
+    background: linear-gradient(145deg, #fff, #fff8fa);
   }
 
   .final-icon {
@@ -3680,14 +2822,10 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     border: none;
     border-radius: 14px;
 
-    background:
-      linear-gradient(
-        135deg,
-        #ff4d6d,
-        #c9184a
-      );
+    background: linear-gradient(135deg, #ff4d6d, #c9184a);
 
     color: white;
+    text-decoration: none;
 
     font-family: inherit;
 
@@ -3696,9 +2834,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
     cursor: pointer;
 
-    box-shadow:
-      0 11px 28px
-      rgba(201, 24, 74, 0.23);
+    box-shadow: 0 11px 28px rgba(201, 24, 74, 0.23);
   }
 
   .btn-generate:disabled {
@@ -3751,9 +2887,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
     background: #fff;
 
-    box-shadow:
-      0 18px 46px
-      rgba(74, 14, 14, 0.055);
+    box-shadow: 0 18px 46px rgba(74, 14, 14, 0.055);
   }
 
   .envelope-edge {
@@ -3765,14 +2899,13 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
     height: 8px;
 
-    background:
-      repeating-linear-gradient(
-        -45deg,
-        #ff6681,
-        #ff6681 11px,
-        #fff 11px,
-        #fff 22px
-      );
+    background: repeating-linear-gradient(
+      -45deg,
+      #ff6681,
+      #ff6681 11px,
+      #fff 11px,
+      #fff 22px
+    );
   }
 
   .summary-icon {
@@ -3935,23 +3068,18 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
   /* SPINNER */
 
   :global(.spin) {
-    animation:
-      spin 0.8s linear
-      infinite;
+    animation: spin 0.8s linear infinite;
   }
 
   @keyframes spin {
     to {
-      transform:
-        rotate(360deg);
+      transform: rotate(360deg);
     }
   }
 
   /* TABLET */
 
-  @media (
-    max-width: 1024px
-  ) {
+  @media (max-width: 1024px) {
     .content-wrapper {
       grid-template-columns: 1fr;
     }
@@ -3969,12 +3097,9 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
 
   /* MOBILE */
 
-  @media (
-    max-width: 650px
-  ) {
+  @media (max-width: 650px) {
     .step-customer {
-      padding:
-        26px 0 55px;
+      padding: 26px 0 55px;
     }
 
     .container {
@@ -4075,11 +3200,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     }
 
     .photo-grid {
-      grid-template-columns:
-        repeat(
-          2,
-          minmax(0, 1fr)
-        );
+      grid-template-columns: repeat(2, minmax(0, 1fr));
 
       gap: 8px;
     }
@@ -4121,9 +3242,7 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     }
   }
 
-  @media (
-    max-width: 380px
-  ) {
+  @media (max-width: 380px) {
     .progress-steps {
       display: none;
     }
@@ -4139,6 +3258,61 @@ Que esto sea solo una pequeña parte de todo lo que todavía nos queda por vivir
     .unlocked-badge,
     .free-badge {
       margin-left: 0;
+    }
+  }
+
+  /* =========================================================
+     SPONSORED DIRECT-LINK GATES
+  ========================================================= */
+
+  .sponsored-gate {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 18px;
+    padding: 18px;
+    border: 1px solid #f0dce1;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #fff8fa, #fff);
+  }
+
+  .sponsored-gate .unlock-box-copy {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sponsored-gate .unlock-box-copy span {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--love-dark);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .sponsored-gate .unlock-box-copy strong {
+    display: block;
+    color: var(--deep);
+    font-size: 0.98rem;
+  }
+
+  .sponsored-gate .unlock-box-copy p {
+    margin: 5px 0 0;
+    color: var(--soft);
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 720px) {
+    .sponsored-gate {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .sponsored-gate .watch-ad-btn {
+      width: 100%;
+      justify-content: center;
     }
   }
 </style>

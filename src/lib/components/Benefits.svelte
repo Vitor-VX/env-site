@@ -6,7 +6,6 @@
     Smartphone,
     Sparkles,
     LockKeyhole,
-    CreditCard,
     Zap,
     Heart,
   } from "lucide-svelte";
@@ -18,7 +17,7 @@
       kicker: "Experiencia Visual",
       title: "Diseño Único e Interactivo",
       description:
-        "Una carta digital personalizada que simula la emoción de abrir un sobre real.",
+        "Combina vuestras fotos, palabras y recuerdos en una experiencia digital creada especialmente para esa persona.",
       detailIcon: Heart,
       detailText: "Sorpresa garantizada",
     },
@@ -28,11 +27,11 @@
       kicker: "Emoción Sonora",
       title: "Su Canción Especial",
       description:
-        "Añade la banda sonora de su historia para que suene automáticamente al abrir la sorpresa.",
+        "Elige una canción especial para acompañar el momento y hacer que abrir el sobre se sienta todavía más vuestro.",
       detailIcon: Sparkles,
       detailText: "Reproducción automática",
       featured: true,
-      badge: "Sintonía Única",
+      badge: "Más especial",
     },
     {
       icon: Clock,
@@ -40,7 +39,7 @@
       kicker: "Cada Segundo Cuenta",
       title: "Contador de Tiempo Juntos",
       description:
-        "Muestra los años, meses, días y minutos exactos que llevan construyendo su historia.",
+        "Convierte vuestra fecha especial en un contador vivo que muestra cuánto tiempo lleváis compartiendo esta historia.",
       detailIcon: Heart,
       detailText: "Tiempo en vivo",
     },
@@ -50,7 +49,7 @@
       kicker: "Para Siempre",
       title: "Acceso para Siempre",
       description:
-        "Recibe un enlace exclusivo por email y un código QR para guardarlo en el celular.",
+        "Al terminar, recibes un enlace exclusivo para abrir tu Sobre del Amor cuando quieras y compartirlo con esa persona especial.",
       detailIcon: Zap,
       detailText: "Disponible 24/7",
     },
@@ -63,17 +62,17 @@
     <div class="section-header">
       <span class="eyebrow">
         <Sparkles size={15} strokeWidth={2.2} />
-        Inolvidable y Mágico
+        Gratis, Personal y Especial
       </span>
 
       <h2 class="section-title">
-        ¿Por qué regalar el
+        ¿Qué hace especial al
         <span>Sobre del Amor?</span>
       </h2>
 
       <p class="section-subtitle">
-        Mucho más que un mensaje: una experiencia digital que guardarán para
-        siempre.
+        No necesitas comprar un regalo caro para sorprender. Crea algo personal,
+        emotivo y único usando vuestros propios recuerdos.
       </p>
     </div>
   </div>
@@ -107,16 +106,16 @@
     </div>
   </div>
 
-  <!-- Trava de Segurança e Pagamento -->
+  <!-- COMO CONSEGUIMOS MANTENERLO GRATIS -->
   <div class="container">
     <div class="trust-strip">
       <div class="trust-item">
         <div class="trust-icon">
-          <LockKeyhole size={18} strokeWidth={2} />
+          <Heart size={18} strokeWidth={2} />
         </div>
         <div>
-          <strong>Compra protegida</strong>
-          <span>Pago procesado de forma segura</span>
+          <strong>100% gratis</strong>
+          <span>No necesitas tarjeta ni realizar ningún pago</span>
         </div>
       </div>
 
@@ -124,11 +123,13 @@
 
       <div class="trust-item">
         <div class="trust-icon">
-          <CreditCard size={18} strokeWidth={2} />
+          <Sparkles size={18} strokeWidth={2} />
         </div>
         <div>
-          <strong>Métodos de pago locales</strong>
-          <span>Opciones disponibles según tu país</span>
+          <strong>Solo algunos anuncios</strong>
+          <span
+            >Algunas etapas pueden mostrar o abrir contenido patrocinado</span
+          >
         </div>
       </div>
 
@@ -139,11 +140,19 @@
           <Zap size={18} strokeWidth={2} />
         </div>
         <div>
-          <strong>Acceso inmediato</strong>
-          <span>Entrega digital después de la aprobación</span>
+          <strong>Tú creas, nosotros lo mantenemos gratis</strong>
+          <span>La publicidad ayuda a mantener disponible el servicio</span>
         </div>
       </div>
     </div>
+
+    <p class="free-explanation">
+      <LockKeyhole size={15} strokeWidth={2} />
+      <span>
+        No pagas con dinero. Para mantener el Sobre del Amor gratis, durante la
+        creación podrás encontrar algunos anuncios o enlaces patrocinados.
+      </span>
+    </p>
   </div>
 </section>
 
@@ -427,6 +436,25 @@
     background: #efe1e4;
   }
 
+  .free-explanation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: 760px;
+    margin: 14px auto 0;
+    color: #8f737a;
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .free-explanation :global(svg) {
+    flex-shrink: 0;
+    color: #d92e53;
+  }
+
   @media (max-width: 820px) {
     .trust-strip {
       grid-template-columns: 1fr;
@@ -437,6 +465,13 @@
     .trust-divider {
       width: 100%;
       height: 1px;
+    }
+
+    .free-explanation {
+      align-items: flex-start;
+      padding: 0 6px;
+      font-size: 0.68rem;
+      text-align: left;
     }
   }
 </style>

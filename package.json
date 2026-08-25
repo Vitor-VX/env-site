@@ -24,6 +24,9 @@
     "@sveltejs/adapter-node": "^5.5.1",
     "@sveltejs/kit": "^2.50.2",
     "lucide-svelte": "^0.562.0",
+    "video.js": "^8.24.0",
+    "videojs-contrib-ads": "^7.5.2",
+    "videojs-ima": "^2.6.0",
     "ws": "^8.21.3"
   }
 }

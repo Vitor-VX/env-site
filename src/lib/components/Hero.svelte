@@ -3,7 +3,6 @@
     Eye,
     HandHeart,
     Heart,
-    Play,
     Sparkles,
     Volume2,
     ShieldCheck,
@@ -11,7 +10,6 @@
   } from "lucide-svelte";
 
   import { fade, fly } from "svelte/transition";
-  import RecentPurchaseNotification from "$lib/components/RecentPurchaseNotification.svelte";
 
   export let onStartCheckout: () => void;
 
@@ -27,7 +25,8 @@
    * No SvelteKit, tudo dentro da pasta `static`
    * pode ser chamado diretamente pela URL.
    */
-  const vslVideo = "https://fl.botsync.online/envelope-es/a73e114c7993e24ec9e59a82f607ae94_1.mp4";
+  const vslVideo =
+    "https://fl.botsync.online/envelope-es/a73e114c7993e24ec9e59a82f607ae94_1.mp4";
 
   /*
    * Você pode usar uma thumbnail personalizada.
@@ -117,8 +116,8 @@
           </div>
 
           <div>
-            <strong>Ejemplo interactivo</strong>
-            <span>Explora cómo se verá tu regalo</span>
+            <strong>Así se verá tu sorpresa</strong>
+            <span>Explora un Sobre del Amor real</span>
           </div>
         </div>
 
@@ -153,8 +152,6 @@
 ========================================================= -->
 
 <section class="hero">
-  <RecentPurchaseNotification />
-
   <!-- ELEMENTOS DECORATIVOS -->
   <div class="hero-glow glow-one"></div>
   <div class="hero-glow glow-two"></div>
@@ -171,21 +168,21 @@
       <div class="badge">
         <Sparkles size={13} strokeWidth={2.4} />
 
-        <span> Un regalo que nunca olvidará </span>
+        <span> 100% gratis · Haz algo especial hoy </span>
       </div>
 
       <!-- HEADLINE -->
       <h1 class="hero-title">
-        Convierte tus recuerdos en
+        Convierte vuestros recuerdos en
 
-        <span class="title-romantic"> una sorpresa inolvidable </span>
+        <span class="title-romantic"> una sorpresa que nunca olvidará </span>
       </h1>
 
       <!-- SUBHEADLINE -->
       <p class="hero-subtitle">
-        Crea un <strong>Sobre del Amor personalizado</strong>
-        con tus fotos, vuestra canción, un mensaje especial y el tiempo que lleváis
-        juntos.
+        Crea gratis un <strong>Sobre del Amor personalizado</strong>
+        con vuestras fotos, una canción especial, un mensaje hecho por ti y el tiempo
+        que lleváis juntos.
       </p>
 
       <!-- ===================================================
@@ -243,20 +240,20 @@
         <button type="button" class="btn-primary" on:click={scrollToCheckout}>
           <HandHeart size={21} strokeWidth={2.3} />
 
-          <span> Crear mi Sobre del Amor </span>
+          <span> Crear mi Sobre del Amor gratis </span>
         </button>
 
         <div class="cta-note">
           <ShieldCheck size={14} strokeWidth={2.3} />
 
-          <span> Pago único · Lo creas en pocos minutos </span>
+          <span> Gratis · Sin tarjeta · Listo en pocos minutos </span>
         </div>
 
         <!-- DIVISOR -->
         <div class="example-divider">
           <span></span>
 
-          <p>¿Quieres probarlo antes?</p>
+          <p>¿Quieres verlo antes de crear el tuyo?</p>
 
           <span></span>
         </div>
@@ -274,9 +271,9 @@
           </div>
 
           <div class="example-copy">
-            <strong> Ver ejemplo interactivo </strong>
+            <strong> Ver un ejemplo real </strong>
 
-            <span> Toca, abre el sobre y mira la experiencia real </span>
+            <span> Ábrelo, explóralo y descubre cómo se sentirá </span>
           </div>
 
           <span class="example-arrow"> → </span>

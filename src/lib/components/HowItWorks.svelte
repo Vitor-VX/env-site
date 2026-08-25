@@ -1,19 +1,24 @@
 <script lang="ts">
-  import {
-    Edit3,
-    Send,
-    CreditCard,
-    Heart,
-    Infinity,
-    Calendar,
-  } from "lucide-svelte";
+  import { Edit3, Send, Heart, Sparkles, ExternalLink } from "lucide-svelte";
 
   export let onStartCheckout: () => void;
 </script>
 
 <section class="how-it-works">
   <div class="container">
-    <h2 class="text-center section-title">Cómo crear tu sorpresa</h2>
+    <div class="section-header">
+      <span class="eyebrow">
+        <Sparkles size={14} strokeWidth={2.2} />
+        Fácil, rápido y gratis
+      </span>
+
+      <h2 class="text-center section-title">Cómo crear tu sorpresa</h2>
+
+      <p class="section-subtitle">
+        Solo necesitas unos minutos para transformar vuestros recuerdos en un
+        regalo digital único. No necesitas tarjeta ni realizar ningún pago.
+      </p>
+    </div>
 
     <div class="steps">
       <!-- STEP 1 -->
@@ -24,17 +29,14 @@
         </div>
 
         <div class="step-icon">
-          <div class="icon-stack">
-            <Calendar size={20} class="icon-sub" />
-            <Infinity size={32} color="#ff4d6d" />
-          </div>
+          <Heart size={32} color="#ff4d6d" />
         </div>
 
-        <h3>Elige tu plan</h3>
+        <h3>Empieza gratis</h3>
 
         <p>
-          Selecciona entre <b>Acceso por 2 años</b> o asegura tu historia para
-          siempre con el plan <b>Vitalicio</b>.
+          Entra en el creador y comienza tu
+          <b>Sobre del Amor</b> sin pagar nada y sin introducir datos de tarjeta.
         </p>
       </div>
 
@@ -51,12 +53,11 @@
           <Edit3 size={32} color="#ff4d6d" />
         </div>
 
-        <h3>Personaliza todo</h3>
+        <h3>Personaliza vuestra historia</h3>
 
         <p>
-          Agrega tus fotos favoritas, escribe tu mensaje especial y elige la
-          música que será la banda sonora de vuestro
-          <b>Sobre del Amor</b>.
+          Añade vuestras fotos favoritas, escribe un mensaje especial, elige
+          vuestra canción y configura el contador del tiempo que lleváis juntos.
         </p>
       </div>
 
@@ -70,14 +71,14 @@
         </div>
 
         <div class="step-icon">
-          <CreditCard size={32} color="#ff4d6d" />
+          <ExternalLink size={32} color="#ff4d6d" />
         </div>
 
-        <h3>Realiza tu pago de forma segura</h3>
+        <h3>Completa algunas etapas patrocinadas</h3>
 
         <p>
-          Elige entre los métodos de pago disponibles en tu país y finaliza tu
-          compra de forma segura a través de <b>Hotmart</b>.
+          Para mantener el servicio <b>100% gratis</b>, algunas etapas pueden
+          abrir contenido u ofertas patrocinadas. Siempre te avisaremos antes.
         </p>
       </div>
 
@@ -94,20 +95,31 @@
           <Send size={32} color="#ff4d6d" />
         </div>
 
-        <h3>Recibe tu acceso</h3>
+        <h3>Crea y comparte tu sorpresa</h3>
 
         <p>
-          Cuando tu pago sea aprobado, recibirás las instrucciones y el acceso a
-          tu <b>Sobre del Amor</b> para personalizarlo y compartirlo con esa persona
-          especial.
+          Cuando termines, genera tu enlace exclusivo y compártelo con esa
+          persona especial para que pueda abrir su
+          <b>Sobre del Amor</b>.
         </p>
       </div>
     </div>
 
+    <div class="sponsored-note">
+      <Sparkles size={15} strokeWidth={2.2} />
+      <span>
+        Tú no pagas con dinero. La publicidad nos ayuda a mantener esta
+        experiencia disponible gratuitamente.
+      </span>
+    </div>
+
     <div class="text-center mt-8">
       <button class="btn btn-primary btn-large" on:click={onStartCheckout}>
-        Quiero crear mi sobre ahora
+        <Heart size={19} strokeWidth={2.3} />
+        Crear mi Sobre del Amor gratis
       </button>
+
+      <p class="cta-note">Gratis · Sin tarjeta · Listo en pocos minutos</p>
     </div>
   </div>
 </section>
@@ -124,6 +136,47 @@
     background-size: 40px 40px;
   }
 
+  .container {
+    max-width: 1160px;
+
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .section-header {
+    max-width: 720px;
+
+    margin: 0 auto 76px;
+
+    text-align: center;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    margin-bottom: 15px;
+    padding: 7px 13px;
+
+    border: 1px solid #ffd8e0;
+    border-radius: 999px;
+
+    background: rgba(255, 240, 244, 0.9);
+    color: #d92e53;
+
+    font-family: "Poppins", sans-serif;
+
+    font-size: 0.68rem;
+    font-weight: 800;
+
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
   .section-title {
     font-family: "Great Vibes", cursive;
 
@@ -131,9 +184,23 @@
 
     font-size: clamp(2.5rem, 8vw, 3.5rem);
 
-    margin-bottom: 80px;
+    margin: 0 0 13px;
 
     line-height: 1.1;
+  }
+
+  .section-subtitle {
+    max-width: 620px;
+
+    margin: 0 auto;
+
+    color: #8d686f;
+
+    font-family: "Poppins", sans-serif;
+
+    font-size: 0.94rem;
+
+    line-height: 1.65;
   }
 
   .steps {
@@ -215,32 +282,6 @@
       box-shadow 0.3s ease;
   }
 
-  .icon-stack {
-    position: relative;
-
-    display: flex;
-
-    align-items: center;
-    justify-content: center;
-  }
-
-  .icon-stack :global(.icon-sub) {
-    position: absolute;
-
-    top: -10px;
-    right: -12px;
-
-    color: #c9184a;
-
-    padding: 3px;
-
-    background: #ffffff;
-
-    border-radius: 8px;
-
-    box-shadow: 0 3px 8px rgba(201, 24, 74, 0.12);
-  }
-
   .step:hover .step-icon {
     transform: translateY(-4px) rotate(-4deg);
 
@@ -282,6 +323,8 @@
   .step p {
     color: #8d5b5b;
 
+    font-family: "Poppins", sans-serif;
+
     font-size: 0.95rem;
 
     line-height: 1.65;
@@ -295,10 +338,50 @@
     font-weight: 700;
   }
 
+  .sponsored-note {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    max-width: 720px;
+
+    margin: 46px auto 0;
+    padding: 13px 16px;
+
+    border: 1px solid #f3dde2;
+    border-radius: 14px;
+
+    background: rgba(255, 250, 251, 0.92);
+
+    color: #8f7077;
+
+    font-family: "Poppins", sans-serif;
+
+    font-size: 0.74rem;
+    font-weight: 500;
+
+    line-height: 1.5;
+
+    text-align: center;
+  }
+
+  .sponsored-note :global(svg) {
+    flex: 0 0 auto;
+
+    color: #d92e53;
+  }
+
+  .mt-8 {
+    margin-top: 30px;
+  }
+
   .btn-large {
     padding: 20px 40px;
 
-    font-size: 1.2rem;
+    font-size: 1.1rem;
 
     border-radius: 50px;
 
@@ -316,7 +399,7 @@
     align-items: center;
     justify-content: center;
 
-    gap: 12px;
+    gap: 10px;
 
     transition:
       transform 0.3s ease,
@@ -335,6 +418,17 @@
 
   .btn-large:active {
     transform: scale(0.98);
+  }
+
+  .cta-note {
+    margin: 10px 0 0;
+
+    color: #9a7f85;
+
+    font-family: "Poppins", sans-serif;
+
+    font-size: 0.68rem;
+    font-weight: 550;
   }
 
   @media (max-width: 992px) {
@@ -360,12 +454,28 @@
       padding: 60px 0;
     }
 
+    .container {
+      padding: 0 16px;
+    }
+
+    .section-header {
+      margin-bottom: 50px;
+    }
+
     .section-title {
       font-size: 2.4rem;
 
-      margin-bottom: 50px;
+      margin-bottom: 12px;
 
       padding: 0 16px;
+    }
+
+    .section-subtitle {
+      max-width: 430px;
+
+      padding: 0 8px;
+
+      font-size: 0.84rem;
     }
 
     .steps {
@@ -386,10 +496,14 @@
 
     .step-number {
       position: absolute;
+
       top: 10px;
       left: 88%;
+
       transform: translateX(-50%);
+
       margin: 0;
+
       display: flex;
     }
 
@@ -414,6 +528,18 @@
       font-size: 0.92rem;
     }
 
+    .sponsored-note {
+      align-items: flex-start;
+
+      margin-top: 38px;
+
+      padding: 12px 14px;
+
+      font-size: 0.69rem;
+
+      text-align: left;
+    }
+
     .btn-large {
       width: calc(100% - 32px);
 
@@ -421,7 +547,7 @@
 
       padding: 17px 22px;
 
-      font-size: 1rem;
+      font-size: 0.95rem;
     }
   }
 
@@ -432,7 +558,9 @@
 
     .section-title {
       font-size: 2.15rem;
+    }
 
+    .section-header {
       margin-bottom: 42px;
     }
 
@@ -458,6 +586,10 @@
       font-size: 0.9rem;
 
       line-height: 1.6;
+    }
+
+    .cta-note {
+      font-size: 0.63rem;
     }
   }
 </style>
