@@ -35,7 +35,7 @@
 
   const INTRO_STORAGE_KEY = "sobre-del-amor-support-intro-seen";
 
-  const supportAudioUrl = "https://fl.botsync.online/envelope-es/audio_p_1.mp3";
+  const supportAudioUrl = "https://fl.botsync.online/envelope-es/audio_p_ptbr.mp3";
 
   const contributionUrl = "https://pay.hotmart.com/D107226088Q";
 
